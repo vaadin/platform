@@ -1,0 +1,59 @@
+Hi Zhe, here is a report on what was done and what we need to do over the next days.
+
+## Vaadin EE
+
+The EE implementation is finally done in 25.3 and 25.2. It needed changes in several places:
+- platform: new module with some code, pom template and profiles. https://github.com/vaadin/platform/pull/9077
+- flow: new dialog for the EE trial case. https://github.com/vaadin/flow/pull/24833
+- platform-build-script: several changes to pass the ee/oss parameter, run the right steps for each, and forward the package-age parameter.
+- TeamCity: -Poss,ee to validate both editions at once.
+- Bender: extra parameters to release ee, oss or both separately, plus a new checkbox to ignore the frontend package age.
+
+How to release now:
+- Release as usual (defaults): produces vaadin-ee, vaadin and vaadin-core.
+- Release EE with all modules: run via the 3 dots (...) and select ee in the combobox.
+- Release vaadin and vaadin-core any time later by selecting oss.
+
+Note: ee and oss must be released in that order (ee first, oss later). The reverse makes no sense.
+
+Released so far:
+- 25.3.0-alpha4: EE only (everything except vaadin/vaadin-core.jar, with vaadin-ee). Useful to test EE without OSS.
+- 25.3.0-alpha5: EE + OSS (complete).
+- 25.2.2: ee + oss.
+
+## Stability problems
+
+Stabilizing the platform SNAPSHOTS took a lot of effort, both in platform and copilot, due to Kotlin version changes brought in by Flow and problems in the react-components branching. Separately, I diagnosed a copilot-internal failure (an nx crash pulled via @vaadin/common-frontend@0.0.23; root fix in flow-hilla-common#29) which you handed to another agent.
+
+Copilot was hard to stabilize for 25.3 because it depends on 25.2, and there were also sync issues with the web components. In short, we need stable platform snapshots to be able to release copilot, since there is a loop dependency we keep through snapshots.
+
+I updated the platform checklist with a few caveats I found, and in particular added a new step to release Hilla TS right after WC, instead of together with Hilla Java.
+
+I also ran PiT against the latest alpha. It is almost green; the failing starters need some changes to adapt them to 25.3.
+
+## Releases needed next week
+
+- 23.6: I did not get to it. Requested by Tattu: https://vaadin.slack.com/archives/CACKS4075/p1783575975485209
+- DoS fix: https://vaadin.slack.com/archives/C01S5DCMJAY/p1781003856934129. No CVE (fixed via a new configuration parameter), but it needs backporting per this table:
+
+┌─────────────┬───────────────────────┬────────────────┬─────────────────────┬────────────────┬────────┬───────────────┐
+│ Flow branch │    Flow vulnerable    │   Flow fixed   │ Platform vulnerable │ Platform fixed │   PR   │ Release notes │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 2.13        │ 2.13.0 - 2.13.5       │ (no release)   │ 14.14.0 - 14.14.3   │ (no release)   │ #24877 │ -             │
+│ 23.6        │ 23.6.0 - 23.6.12      │ (no release)   │ 23.6.0 - 23.6.10    │ (no release)   │ #24876 │ -             │
+│ 23.7        │ 23.7.0 - 23.7.0-beta3 │ (no release)   │ -                   │ (no release)   │ #24874 │ -             │
+│ 24.9        │ 24.9.0 - 24.9.21      │ (no release)   │ 24.9.0 - 24.9.18    │ (no release)   │ #24873 │ -             │
+│ 24.10       │ 24.10.0 - 24.10.7     │ (no release)   │ 24.10.0 - 24.10.7   │ (no release)   │ #24872 │ -             │
+│ 25.0        │ 25.0.0 - 25.0.14      │ (no release)   │ 25.0.0 - 25.0.12    │ (no release)   │ #24871 │ -             │
+│ 25.1        │ 25.1.0 - 25.1.11      │ (no release)   │ 25.1.0 - 25.1.9     │ (no release)   │ #24870 │ -             │
+│ 25.2        │ 25.2.0                │ 25.2.1         │ 25.2.0              │ 25.2.1         │ #24869 │ 25.2.1        │
+└─────────────┴───────────────────────┴────────────────┴─────────────────────┴────────────────┴────────┴───────────────┘
+
+- URL schema fix: https://vaadin.slack.com/archives/C01S5DCMJAY/p1782826951062159. No CVE (enabled via a configuration parameter), backported per this table:
+
+┌─────────────┬───────────────────────┬────────────────┬─────────────────────┬────────────────┬────────┬───────────────┐
+│ Flow branch │    Flow vulnerable    │   Flow fixed   │ Platform vulnerable │ Platform fixed │   PR   │ Release notes │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.1        │ 25.1.0 - 25.1.11      │ (no release)   │ 25.1.0 - 25.1.9     │ (no release)   │ #24924 │ -             │
+│ 25.2        │ 25.2.0 - 25.2.0-beta2 │ 25.2.0-rc1     │ 25.2.0              │ 25.2.0         │ #24588 │ 25.2.0-rc1    │
+└─────────────┴───────────────────────┴────────────────┴─────────────────────┴────────────────┴────────┴───────────────┘

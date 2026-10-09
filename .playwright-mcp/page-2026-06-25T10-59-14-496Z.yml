@@ -1,0 +1,95 @@
+- generic [ref=e1]:
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - generic:
+        - button "Menu toggle" [expanded] [ref=e7]:
+          - generic [ref=e9]: 
+          - text: 
+        - heading "LoginView" [level=1] [ref=e10]
+        - button "Toggle Lumo / Aura theme" [ref=e11]:
+          - img [ref=e15]
+        - button "Toggle dark mode" [ref=e19]:
+          - img [ref=e23]
+    - generic [ref=e27]:
+      - generic:
+        - banner [ref=e28]:
+          - generic [ref=e29]: Vaadin ShowCase
+        - navigation [ref=e31]:
+          - list [ref=e32]:
+            - generic:
+              - listitem [ref=e33]:
+                - generic [ref=e34]:
+                  - generic [ref=e36]: 📁 Start views
+                  - text: 
+              - listitem [ref=e38]:
+                - generic [ref=e39]:
+                  - generic [ref=e41]: 📁 Start views – Signals
+                  - text: 
+              - listitem [ref=e43]:
+                - generic [ref=e44]:
+                  - generic [ref=e46]: 📁 Custom views
+                  - text: 
+        - link "logout" [ref=e49] [cursor=pointer]:
+          - /url: ""
+    - generic [ref=e50]:
+      - generic:
+        - generic:
+          - dialog "App name":
+            - generic [ref=e54]:
+              - generic [ref=e55]:
+                - heading "App name" [level=1] [ref=e56]
+                - generic [ref=e57]: Application description
+              - region "Log in" [ref=e59]:
+                - heading "Log in" [level=2] [ref=e60]
+                - text: 
+                - generic [ref=e61]:
+                  - generic [ref=e63]:
+                    - generic [ref=e64]:
+                      - generic: Username
+                      - text: •
+                    - generic [ref=e65]:
+                      - textbox "Username" [active] [ref=e66]
+                      - generic: 
+                  - generic [ref=e68]:
+                    - generic [ref=e69]:
+                      - generic: Password
+                      - text: •
+                    - generic [ref=e70]:
+                      - textbox "Password" [ref=e71]
+                      - generic:
+                        - text: 
+                        - generic [ref=e72]:
+                          - text: 
+                          - button "Show password" [ref=e73]
+                - button "Log in" [ref=e74]:
+                  - generic [ref=e76]:
+                    - generic: Log in
+  - generic:
+    - generic [ref=e77]:
+      - radiogroup "Mode" [ref=e79]:
+        - generic [ref=e81]:
+          - generic:
+            - generic [ref=e83]:
+              - radio [ref=e84]
+              - img [ref=e87]:
+                - img [ref=e89]
+            - generic [ref=e92]:
+              - radio [ref=e93]
+              - img [ref=e96]:
+                - img [ref=e98]
+            - generic [ref=e101]:
+              - radio [ref=e102]
+              - img [ref=e105]:
+                - img [ref=e107]
+            - generic [ref=e110]:
+              - radio [checked] [ref=e111]
+              - generic [ref=e113]:
+                - img [ref=e115]:
+                  - img [ref=e117]
+                - img [ref=e120]:
+                  - img [ref=e122]
+      - button "DevTools" [ref=e125]:
+        - img [ref=e129]:
+          - img [ref=e131]
+    - generic:
+      - region "Notifications"

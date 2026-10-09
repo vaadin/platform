@@ -1,0 +1,43 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - generic:
+      - heading "Hello Vaadin EE" [level=1] [ref=e6]
+      - paragraph [ref=e7]: This app depends on vaadin-ee and uses no pro components.
+  - generic:
+    - generic [ref=e8]:
+      - radiogroup "Mode" [ref=e10]:
+        - generic [ref=e11]:
+          - text: "*"
+          - generic [ref=e12]:
+            - generic:
+              - generic [ref=e13]:
+                - generic:
+                  - radio [ref=e14] [cursor=pointer]
+                  - img [ref=e17] [cursor=pointer]:
+                    - img [ref=e19]
+              - generic [ref=e21]:
+                - generic:
+                  - radio [ref=e22] [cursor=pointer]
+                  - img [ref=e25] [cursor=pointer]:
+                    - img [ref=e27]
+              - generic [ref=e29]:
+                - generic:
+                  - radio [ref=e30] [cursor=pointer]
+                  - img [ref=e33] [cursor=pointer]:
+                    - img [ref=e35]
+              - generic [ref=e37]:
+                - generic:
+                  - radio [checked] [ref=e38] [cursor=pointer]
+                  - generic [ref=e40] [cursor=pointer]:
+                    - img [ref=e42]:
+                      - img [ref=e44]
+                    - img [ref=e47]:
+                      - img [ref=e49]
+      - button "DevTools" [ref=e52] [cursor=pointer]:
+        - img [ref=e56]:
+          - img [ref=e58]
+    - generic:
+      - region "Notifications"
+  - generic [ref=e60]:
+    - generic:
+      - generic: Online

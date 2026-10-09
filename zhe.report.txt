@@ -1,0 +1,104 @@
+Hi Zhe, this is the report about what was done and what we need to do in the next days.
+
+- Vaadin EE, implementation is finally done in 25.3 and 25.2 , it needed some changes in 
+ - platform: new module with some code, pom template and profiles https://github.com/vaadin/platform/pull/9077
+ - flow: new dialog for the EE trial case: https://github.com/vaadin/flow/pull/24833
+ - platform-build-script: it needed several changes to pass ee/oss parameters, run the corresponding steps in each, and also pass the package age parameter
+ - Team City: -Poss,ee to validate both at once
+ - In Bender we needed more changes, now we have extra parameters to release separatelly ee, oss or both, in addition a new checkbox for ignoring frontend package days.
+
+So in summary, 
+ - you can release versions as usual (using defaults), and they will produce vaadin-ee, vaadin, vaadin-core.
+ - you can release vaadin-ee with all modules (need to run the release by clickin on the 3 dots ...) and selecting ee in the combobox
+ - then you can release vaadin, vaadin-core any time in the future by selecting oss.
+
+Note that we would separatelly release ee and oss vaadin in this order, the contrary does not have any sense.
+
+I have released:
+- 25.3.0-alpha4 → EE (publicado todo menos vaadin/vaadin-core.jar, con vaadin-ee). sirve para probar ee sin oss
+- 25.3.0-alpha5 → EE + OSS (completo, todos los artefactos).
+- 25.2.2 (ee + oss)
+
+There were a lot of problems in platform and copilot until I could made platform SNAPSHOTS to be stable, due to changes in kotlin versions brought by flow, problems in the branching of react-components, y Fuera de release: diagnostiqué el fallo de copilot-internal (crash de nx vía @vaadin/common-frontend@0.0.23, PR de raíz flow-hilla-common#29) que pasaste a otro agente.
+
+Copilot was dificult to stabilize for 25.3 since it was depending on 25.2. There were also some problems synchronizing changes in WC. 
+In summary, we need stable platform snapshots in order to be able to release copilot, beause a loop depending on platform that we need to keep via snapthots.
+
+I updated the platform checklist with some caveats I found, but specially adding a new step for releasing Hilla TS just after wc, instead of together with Hilla Java.
+
+
+I run also PiT against latest alpha, it is almost green, failed starters need some changes to adapt then to 25.3.
+
+
+For the next week we need a lot of releases
+
+- 23.6 I didnt have the time, it was asked by Tattu: https://vaadin.slack.com/archives/CACKS4075/p1783575975485209
+- DOS fix:  https://vaadin.slack.com/archives/C01S5DCMJAY/p1781003856934129 
+  - it would not have a CVE because it's fixed with a configuration parameter added as a feature but it needs to be backported as in this table is shown:
+
+
+┌─────────────┬───────────────────────┬────────────────┬─────────────────────┬────────────────┬────────┬───────────────┐
+│ Flow branch │    Flow vulnerable    │   Flow fixed   │ Platform vulnerable │ Platform fixed │   PR   │ Release notes │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 2.13        │ 2.13.0 - 2.13.5       │ (no release)   │ 14.14.0 - 14.14.3   │ (no release)   │ #24877 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 23.6        │ 23.6.0 - 23.6.12      │ (no release)   │ 23.6.0 - 23.6.10    │ (no release)   │ #24876 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 23.7        │ 23.7.0 - 23.7.0-beta3 │ (no release)   │ -                   │ (no release)   │ #24874 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 24.9        │ 24.9.0 - 24.9.21      │ (no release)   │ 24.9.0 - 24.9.18    │ (no release)   │ #24873 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 24.10       │ 24.10.0 - 24.10.7     │ (no release)   │ 24.10.0 - 24.10.7   │ (no release)   │ #24872 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.0        │ 25.0.0 - 25.0.14      │ (no release)   │ 25.0.0 - 25.0.12    │ (no release)   │ #24871 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.1        │ 25.1.0 - 25.1.11      │ (no release)   │ 25.1.0 - 25.1.9     │ (no release)   │ #24870 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.2        │ 25.2.0                │ 25.2.1         │ 25.2.0              │ 25.2.1         │ #24869 │ 25.2.1        │
+└─────────────┴───────────────────────┴────────────────┴─────────────────────┴────────────────┴────────┴───────────────┘  
+
+
+- URL schema fix: https://vaadin.slack.com/archives/C01S5DCMJAY/p1782826951062159 
+  - it does not need a CVE, needs to be enable via configuration parameter, but it's backported based on this table:
+
+┌─────────────┬───────────────────────┬────────────────┬─────────────────────┬────────────────┬────────┬───────────────┐
+│ Flow branch │    Flow vulnerable    │   Flow fixed   │ Platform vulnerable │ Platform fixed │   PR   │ Release notes │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.1        │ 25.1.0 - 25.1.11      │ (no release)   │ 25.1.0 - 25.1.9     │ (no release)   │ #24924 │ -             │
+├─────────────┼───────────────────────┼────────────────┼─────────────────────┼────────────────┼────────┼───────────────┤
+│ 25.2        │ 25.2.0 - 25.2.0-beta2 │ 25.2.0-rc1     │ 25.2.0              │ 25.2.0         │ #24588 │ 25.2.0-rc1    │
+└─────────────┴───────────────────────┴────────────────┴─────────────────────┴────────────────┴────────┴───────────────┘
+ 
+
+
+
+
+
+
+Fuera de release: diagnostiqué el fallo de copilot-internal (crash de nx vía @vaadin/common-frontend@0.0.23, PR de raíz flow-hilla-common#29) que pasaste a otro agente.
+
+Cambios en los builds de bender
+
+Orquestador "Release Vaadin version":
+- Añadido desplegable deploy.set (both/ee/oss, default vacío = both).
+- Añadido checkbox "Skip npm package age check" (SkipNpmAgeCheck).
+- Editado el step JS (RUNNER_721) para pasar -e %deploy.set% y --skip-npm-age-check al script.
+
+Platform java11:
+- Nuevo param deploy.set (both/ee/oss) y npm.skip.age.check.
+- Step "Select editions (deploy.set)" (reutilicé el viejo "Generate staging-settings.xml", deshabilitado tras migrar a Central Portal) → fija perfiles/deploy.pl según edición.
+- Step "Check npm package freshness" (pre-check que falla pronto si hay npm de <1 día) → reutilicé el "Save staging repository id".
+- Step "Install" ahora consume %npm.skip.age.check%.
+
+Cambios en el script de release (platform-build-script)
+
+- #191: opción --edition (both/ee/oss) que reenvía deploy.set al java11.
+- #192: gating de la pasada oss (arranca y para en java11, solo vaadin/vaadin-core).
+- #193: fix, no publicar archetypes en prereleases (arreglaba un test roto).
+- #194: opción --skip-npm-age-check que reenvía minimumFrontendPackageAgeDays=0.
+
+Problemas con snapshots / freshness
+
+- min-release-age (el gordo de hoy): el release EE de alpha4 falló porque los paquetes npm de Hilla recién publicados tenían <1 día y el guard minimumFrontendPackageAgeDays=1 los rechazaba (ETARGET). Solución: checkbox de skip + pre-check + reanudar desde java11.
+- vaadin-core-components 404: en el check de dependencias temprano parecía faltar, pero es un artefacto que produce el propio release (no pre-publicado); falso alarma no fatal.
+- SNAPSHOT nightly móvil (antes): un 25.x-SNAPSHOT en movimiento reubicaba ficheros de React Router y rompía el test del prod-bundle; se fijó con el pin de flow-bom en template-prod-bundle-pom.xml.

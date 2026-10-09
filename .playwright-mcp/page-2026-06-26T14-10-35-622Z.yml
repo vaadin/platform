@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - generic:
+      - heading "Hello Vaadin EE" [level=1] [ref=e6]
+      - paragraph [ref=e7]: This app depends on vaadin-ee and uses no pro components.
+      - generic [ref=e9]:
+        - text: No license found.
+        - link "Go here to start a trial or retrieve your license." [ref=e10] [cursor=pointer]:
+          - /url: Pre trial not started yet.
+  - generic:
+    - generic [ref=e11]:
+      - radiogroup "Mode" [ref=e13]:
+        - generic [ref=e14]:
+          - text: "*"
+          - generic [ref=e15]:
+            - generic:
+              - generic [ref=e16]:
+                - generic:
+                  - radio [ref=e17] [cursor=pointer]
+                  - img [ref=e20] [cursor=pointer]:
+                    - img [ref=e22]
+              - generic [ref=e24]:
+                - generic:
+                  - radio [ref=e25] [cursor=pointer]
+                  - img [ref=e28] [cursor=pointer]:
+                    - img [ref=e30]
+              - generic [ref=e32]:
+                - generic:
+                  - radio [ref=e33] [cursor=pointer]
+                  - img [ref=e36] [cursor=pointer]:
+                    - img [ref=e38]
+              - generic [ref=e40]:
+                - generic:
+                  - radio [checked] [ref=e41] [cursor=pointer]
+                  - generic [ref=e43] [cursor=pointer]:
+                    - img [ref=e45]:
+                      - img [ref=e47]
+                    - img [ref=e50]:
+                      - img [ref=e52]
+      - button "DevTools" [ref=e55] [cursor=pointer]:
+        - img [ref=e59]:
+          - img [ref=e61]
+    - generic:
+      - region "Notifications"
+  - generic [ref=e63]:
+    - generic:
+      - generic: Online
