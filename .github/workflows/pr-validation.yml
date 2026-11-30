@@ -210,7 +210,7 @@ jobs:
       # reactor, and the test jobs build them.
       - name: Install modules for production mode
         run: |
-          mvn $MAVEN_ARGS -e -V -U -DskipTests \
+          mvn $MAVEN_ARGS -e -V -U \
             -Pproduction,jandex,hilla,dev-bundle,gradle,enforcer,ee,oss \
             -T 1C -Daether.syncContext.named.time=180 \
             install
