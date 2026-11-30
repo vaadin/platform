@@ -17,7 +17,7 @@
         <jpms.module.name>com.vaadin.quarkus.extension</jpms.module.name>
         <vaadin.version>${project.version}</vaadin.version>
         <!-- Aligned with vaadin-quarkus in Flow -->
-        <quarkus.version>3.33.0</quarkus.version>
+        <quarkus.version>3.40.2</quarkus.version>
     </properties>
 
     <repositories>
