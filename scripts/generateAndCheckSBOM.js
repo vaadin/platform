@@ -56,45 +56,13 @@ const licenseWhiteList = [
 const coreLicensesWhiteList = licenseWhiteList.toSpliced(licenseWhiteList.indexOf(VAADIN_LICENSE),1);
 
 const cveWhiteList = {
-  'pkg:maven/io.opentelemetry/opentelemetry-api@1.64.0' : {
-    cves: ['CVE-2026-54285', 'CVE-2026-118259'],
-    description: 'False positive: the advisory is for opentelemetry-js and the CPE that matched targets node.js, not the Java artifact. It reaches the sbom transitively through selenium-remote-driver under vaadin-testbench, a test only dependency. CVE-2026-118259 (GHSA-ccrj-gw8r-854m, fixed in 1.67.0) is a ReDoS in W3CTraceContextPropagator.extract() parsing inbound tracestate headers. Not affected: the artifact reaches the sbom only through selenium-remote-driver under vaadin-testbench, a test only dependency acting as an http client, so untrusted inbound headers are never extracted. Upgrade once selenium ships 1.67.0+.'
-  },
   'pkg:npm/%40apidevtools/json-schema-ref-parser@11.7.2' : {
     cves: ['CVE-2026-15195'],
     description: 'The cve carries a git only range with no version mapping. The affected releases are 15.3.0 to 15.3.5, fixed in 15.3.6, while 11.7.2 predates that line by 17 months. It arrives through swagger-parser 10.1.1, which pins it exactly.'
   },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.3' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/me.friwi/jcef-api@jcef-ca49ada%2Bcef-135.0.20%2Bge7de5c3%2Bchromium-135.0.7049.85' : {
-    cves: ['CVE-2024-21639', 'CVE-2024-21640', 'CVE-2024-9410'],
-    description: 'Wait for the update from the jcefmaven community. Meanwhile the swing-kit is supposed to be used with fixed websites and not to browse the internet, we have a check for that, so the only possible attacker would be the same person that created the swing application, aka our customer devs. so this vulnerability is not classified by us as critical issue'
-  },
-  'pkg:npm/railroad-diagrams@1.0.0' : {
-    cves: ['CVE-2024-26467'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx-npm, we have used for sbom module, FP for us. '
-  },
-  'pkg:npm/libxmljs2@0.35.0' : {
-    cves: ['CVE-2024-34394', 'CVE-2024-34393'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx, we have used for sbom module, FP for us. '
-  },
   'pkg:npm/micromatch@4.0.7' : {
       cves: ['CVE-2024-4067'],
       description: 'Based on the assumption that the code is only run as part of a build, we take this as a false positive. Also we are tracking the development process to upgrade the vulnerable dependencies.'
-  },
-  'pkg:maven/io.netty/netty-common@4.1.118.Final' : {
-    cves: ['CVE-2025-25193'],
-    description: 'the cve has wrong version range, the related commit has been merged and released with 118.Final. referred in netty/issues/14795'
-  },
-  'pkg:maven/com.google.code.gson/gson@2.10' : {
-    cves: ['CVE-2025-53864'],
-    description: 'False positive: gson is used transitively via vaadin-swing-kit-client, but this CVE targets Connect2id Nimbus JOSE + JWT, which is not used in our context.'
   },
   'pkg:maven/org.springframework.security/spring-security-core@6.5.3' : {
      cves: ['CVE-2025-41248'],
@@ -124,10 +92,6 @@ const cveWhiteList = {
     cves: ['CVE-2020-29582', 'CVE-2026-53914'],
     description: 'The impact of this vulnerability is low, instead of taking the risk to break V24 with upgrading kotlin to 2.x, we focus on to not use deprecated API, to not use sensitive data in tests and to clean up the temp folders. CVE-2026-53914 only affects org.jetbrains.kotlin:kotlin-gradle-plugin (unsafe deserialization in the Kotlin build cache); the CPE for the kotlin product matches every kotlin artifact.'
   },
-  'pkg:maven/org.codehaus.plexus/plexus-utils@3.6.1' : {
-    cves: ['CVE-2025-67030'],
-    description: 'FP: Based on https://github.com/advisories/GHSA-6fmv-xxpf-w3cw, version 3.6.1 is the patched version.'
-  },
   'pkg:maven/io.netty/netty-codec-memcache@4.1.135.Final' : {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
@@ -140,33 +104,9 @@ const cveWhiteList = {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
   },
-  'pkg:maven/com.vaadin/vaadin-swing-kit-flow@2.4.2' : {
-    cves: ['CVE-2021-33604'],
-    description: 'false report: this CVE is targeting Vaadin version prior 20, swing-kit-flow is using vaadin 24+ version, the related issue has been fixed.'
-  },
   'pkg:maven/io.netty/netty-transport@4.1.135.Final' : {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
-  },
-  'pkg:maven/com.networknt/json-schema-validator@1.5.9' : {
-    cves: ['CVE-2025-15104'],
-    description: 'FP: The CVE belongs to Nu Html Checker which produce a false positive on Networknt JSON Schema Validator due to the overlapping keyword or an overly broad CPE mapping rule.'
-  },
-  'pkg:javascript/quill@1.3.7' : {
-    cves: ['CVE-2021-3163'],
-    description: 'Disputed. Researchers have claimed that this issue is not within the product itself, but is intended behavior in a web browser'
-  },
-  'pkg:npm/%40opentelemetry%2Fcore@1.9.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/%40opentelemetry%2Fcore@1.8.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/%40opentelemetry/core@1.9.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
   },
   'pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.24.3' : {
     cves: ['CVE-2026-34477', 'CVE-2026-34479', 'CVE-2026-49844'],
@@ -184,45 +124,9 @@ const cveWhiteList = {
     cves: ['CVE-2026-2741', 'CVE-2026-2742'],
     description: 'False positive: fixed in 24.9.8 (CVE-2026-2742) and 24.9.9 (CVE-2026-2741). The scanner treats the 24.9-SNAPSHOT label as older than those, while the platform resolves a later flow release.'
   },
-  'pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0' : {
-    cves: ['CVE-2026-53914'],
-    description: 'False positive: CVE-2026-53914 only affects org.jetbrains.kotlin:kotlin-gradle-plugin (unsafe deserialization in the Kotlin build cache); the CPE for the kotlin product matches every kotlin artifact.'
-  },
-  'pkg:maven/io.netty/netty-codec-memcache@4.1.137.Final' : {
-    cves: ['CVE-2026-89044'],
-    description: 'False positive: CVE-2026-89044 is HTTP request smuggling through Transfer-Encoding validation in the netty HTTP codec. This module does not contain that code; the CPE for netty matches every netty artifact.'
-  },
-  'pkg:maven/io.netty/netty-codec-mqtt@4.1.137.Final' : {
-    cves: ['CVE-2026-89044'],
-    description: 'False positive: CVE-2026-89044 is HTTP request smuggling through Transfer-Encoding validation in the netty HTTP codec. This module does not contain that code; the CPE for netty matches every netty artifact.'
-  },
   'pkg:maven/io.netty/netty-transport-udt@4.1.137.Final' : {
     cves: ['CVE-2026-89044'],
     description: 'False positive: CVE-2026-89044 is HTTP request smuggling through Transfer-Encoding validation in the netty HTTP codec. This module does not contain that code; the CPE for netty matches every netty artifact.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-api@1.62.0' : {
-    cves: ['CVE-2026-54285', 'CVE-2026-118259'],
-    description: 'False positive: the advisory is for opentelemetry-js (@opentelemetry/core) and the CPE that matched targets node.js, not the Java artifact. CVE-2026-118259 (GHSA-ccrj-gw8r-854m, fixed in 1.67.0) is a ReDoS in W3CTraceContextPropagator.extract() parsing inbound tracestate headers. Not affected: the artifact reaches the sbom only through selenium-remote-driver under vaadin-testbench, a test only dependency acting as an http client, so untrusted inbound headers are never extracted. Upgrade once selenium ships 1.67.0+.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-common@1.65.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'False positive: the advisory is for opentelemetry-js (@opentelemetry/core) and the CPE that matched targets node.js, not the Java artifact.'
-  },
-  'pkg:npm/%40opentelemetry/core@1.8.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/picomatch@4.0.7' : {
-    cves: ['CVE-2026-112366'],
-    description: 'Build-time only: picomatch is pulled in by vite, rolldown and vite-plugin-checker and is not shipped in production bundles. The ReDoS requires an attacker supplied extglob pattern such as +(*), while the globs come from the developer\'s own build configuration. No fixed version is published on npm yet (4.0.7 is latest); upgrade once available.'
-  },
-  'pkg:npm/lerc@3.0.0' : {
-    cves: ['CVE-2026-10758'],
-    description: 'Not affected: lerc arrives through ol -> geotiff and is only used to decode LERC compressed GeoTIFF imagery. Vaadin Map does not expose a GeoTIFF source, so the decoder is never on the execution path; worst case impact would be a crashed browser tab. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/highcharts@9.2.2' : {
-    cves: ['CVE-2026-118250', 'CVE-2026-118251'],
-    description: 'Fixed in Vaadin Charts without bumping the bundled Highcharts (announced as CVE-2026-107588): vaadin/web-components#12900 ignores reserved segments in series.keys and point option names (CVE-2026-118250) and credits links without a supported URL scheme (CVE-2026-118251). The other Highcharts CVEs of the same disclosure do not affect 9.2.2. Scanners keep flagging 9.2.2 by version only; Vaadin 24.9 keeps Highcharts 9.x, the upgrade to 12.x happened in Vaadin 25.'
   },
 }
 
