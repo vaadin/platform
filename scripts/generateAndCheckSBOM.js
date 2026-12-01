@@ -50,75 +50,11 @@ const licenseWhiteList = [
 ];
 
 const cveWhiteList = {
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.3' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/me.friwi/jcef-api@jcef-99c2f7a%2Bcef-127.3.1%2Bg6cbb30e%2Bchromium-127.0.6533.100' : {
-    cves: ['CVE-2024-21639', 'CVE-2024-21640'],
-    description: 'Wait for the update from the jcefmaven community. Meanwhile the swing-kit is supposed to be used with fixed websites and not to browse the internet, we have a check for that, so the only possible attacker would be the same person that created the swing application, aka our customer devs. so this vulnerability is not classified by us as critical issue'
-  },
-  'pkg:npm/railroad-diagrams@1.0.0' : {
-    cves: ['CVE-2024-26467'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx-npm, we have used for sbom module, FP for us.'
-  },
-  'pkg:npm/libxmljs2@0.35.0' : {
-    cves: ['CVE-2024-34394', 'CVE-2024-34393'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx, we have used for sbom module, FP for us.'
-  },
-  'pkg:npm/micromatch@4.0.7' : {
-      cves: ['CVE-2024-4067'],
-      description: 'Based on the assumption that the code is only run as part of a build, we take this as a false positive. Also we are tracking the development process to upgrade the vulnerable dependencies.'
-  },
-  'pkg:npm/path-to-regexp@2.4.0' : {
-      cves: ['CVE-2024-45296'],
-      description: "From vaadin-rounte:1.7.5. Very low impact for us since we're only running that code in the user's browser and the only impact is a degraded performance."
-    },
   'pkg:maven/org.jetbrains.kotlin/kotlin-reflect@1.9.20' : {
     cves: ['CVE-2020-29582', 'CVE-2026-53914'],
     description: 'False positive: CVE-2020-29582 was fixed in Kotlin 1.4.21; CVE-2026-53914 affects build cache metadata (compiler/build tooling), not the runtime library. Matched via the generic jetbrains:kotlin CPE.'
   },
-  'pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@1.6.20' : {
-    cves: ['CVE-2020-29582', 'CVE-2026-53914'],
-    description: 'False positive: CVE-2020-29582 was fixed in Kotlin 1.4.21; CVE-2026-53914 affects build cache metadata (compiler/build tooling), not the runtime library. Matched via the generic jetbrains:kotlin CPE.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-context@1.51.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'False positive: CVE-2026-54285 affects opentelemetry-js, matched via a node.js CPE against a Java artifact.'
-  },
-  'pkg:maven/com.vaadin/vaadin-swing-kit-flow@2.3.0' : {
-    cves: ['CVE-2021-33604'],
-    description: 'False positive: CVE-2021-33604 is an old flow-server issue, matched via the generic vaadin CPE.'
-  },
-  'pkg:maven/org.cyclonedx/cyclonedx-core-java@9.0.4' : {
-    cves: ['CVE-2025-64518'],
-    description: 'This is coming from the build tools (maven plugin), not shipped at runtime, FP for us.'
-  },
-  'pkg:maven/org.codehaus.plexus/plexus-utils@3.4.2' : {
-    cves: ['CVE-2025-67030'],
-    description: 'This is coming from the build tools (maven plugin), not shipped at runtime, FP for us.'
-  },
-  'pkg:maven/com.vaadin/vaadin@24.4-SNAPSHOT' : {
-    cves: ['CVE-2025-15022', 'CVE-2026-2742'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
-  },
-  'pkg:maven/com.vaadin/vaadin-core@24.4-SNAPSHOT' : {
-    cves: ['CVE-2026-2742', 'CVE-2026-2741'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
-  },
-  'pkg:maven/com.vaadin/flow-server@24.4-SNAPSHOT' : {
-    cves: ['CVE-2026-2742'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
-  },
   'pkg:maven/com.vaadin/vaadin-server@24.4-SNAPSHOT' : {
-    cves: ['CVE-2025-15022'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
-  },
-  'pkg:maven/com.vaadin/vaadin-spreadsheet-flow@24.4-SNAPSHOT' : {
     cves: ['CVE-2025-15022'],
     description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
   },
@@ -126,10 +62,137 @@ const cveWhiteList = {
     cves: [],
     description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.4 branch.'
   },
-  'pkg:npm/highcharts@9.2.2' : {
-    cves: ['CVE-2026-118250', 'CVE-2026-118251'],
-    description: 'Fixed in Vaadin Charts without bumping the bundled Highcharts (announced as CVE-2026-107588): vaadin/web-components#12919 ignores reserved segments in series.keys and point option names (CVE-2026-118250) and credits links without a supported URL scheme (CVE-2026-118251). The other Highcharts CVEs of the same disclosure do not affect 9.2.2. Scanners keep flagging 9.2.2 by version only; Vaadin 24.4 keeps Highcharts 9.x, the upgrade to 12.x happened in Vaadin 25.'
-  },
+}
+
+// Verdicts published by https://github.com/vaadin/cve-status, read at build time. A finding either
+// list covers is known; the local list above stays as the fallback when the fetch fails.
+const CVE_STATUS_URL = 'https://vaadin.github.io/cve-status/assessments.json';
+const CVE_STATUS_SCHEMA = 1;
+let cveStatus;
+
+// ---- copied unchanged from vaadin/cve-status scripts/platform/known-vulnerabilities.js, which is
+// ---- tested against the verdicts there. Fix it there and copy it back, do not edit it here.
+// `pkg:npm/%40scope%2Fname@1.2.3?type=jar` -> `pkg:npm/@scope/name`. A scoped npm name keeps its @.
+function basePurl(purl) {
+  let p = purl.split('#')[0].split('?')[0];
+  try { p = decodeURIComponent(p); } catch (e) { /* a malformed escape is compared as written */ }
+  const at = p.lastIndexOf('@');
+  return at > p.lastIndexOf('/') ? p.slice(0, at) : p;
+}
+
+// 25.3.0-beta2 is 25.3, not something before it; 25.4-SNAPSHOT is 25.4.
+function versionTuple(version) {
+  return version.split(/[-+]/)[0].split('.').filter(p => /^\d+$/.test(p)).map(Number);
+}
+
+// alpha, beta, rc, then GA. Throws on anything else, which the caller reads as "does not match".
+function prereleaseTuple(version) {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)(\d+))?$/.exec(version.trim());
+  if (!m) {
+    throw new Error(`not a release or a prerelease of one: ${version}`);
+  }
+  const rank = m[4] ? ['alpha', 'beta', 'rc'].indexOf(m[4]) : 3;
+  return [+m[1], +m[2], +m[3], rank, +(m[5] || 0)];
+}
+
+// Lexicographic, a shorter prefix sorting first, as python compares tuples.
+function compareTuples(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      return a[i] < b[i] ? -1 : 1;
+    }
+  }
+  return a.length - b.length;
+}
+
+// Whether a verdict's `affects`, a platform version range like `>=24.9,<25.3`, covers a platform
+// version. A bound is compared on the precision it was written with, so `>=24.9` is about the line.
+function matchesVersion(affects, version) {
+  if (!affects || affects.trim() === '*') {
+    return true;
+  }
+  const target = versionTuple(version);
+  for (const raw of affects.split(',')) {
+    const clause = raw.trim();
+    const m = /^(>=|<=|>|<|==)?\s*([0-9][0-9.]*(?:-[a-z]+[0-9]+)?)$/.exec(clause);
+    if (!m) {
+      throw new Error(`unsupported affects clause: ${clause}`);
+    }
+    const op = m[1] || '==';
+    let left, right;
+    if (m[2].includes('-')) {
+      left = prereleaseTuple(version);
+      right = prereleaseTuple(m[2]);
+    } else {
+      right = versionTuple(m[2]);
+      left = target.slice(0, right.length);
+    }
+    const c = compareTuples(left, right);
+    if ((op === '>=' && c < 0) || (op === '>' && c <= 0) || (op === '<=' && c > 0)
+        || (op === '<' && c >= 0) || (op === '==' && c !== 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Whether every advisory id reported on `purl` is covered by some verdict that names this package
+// and whose range covers `platformVersion`. An id is covered when the verdict names it or one of
+// its aliases, since osv-scanner prints `BIT-tomcat-2026-43515` beside `CVE-2026-43515`. Several
+// verdicts may share the package, one per batch of advisories, so the ids are covered by their
+// union; one id no verdict names keeps it unknown. A range that cannot be read covers nothing,
+// which fails towards red.
+function lookupVerdicts(entries, purl, ids, platformVersion) {
+  const base = basePurl(purl);
+  const matching = entries.filter(e => {
+    const pattern = basePurl(e.purl);
+    if (e.match === 'prefix' ? !base.startsWith(pattern.replace(/\*$/, '')) : base !== pattern) {
+      return false;
+    }
+    try {
+      return matchesVersion(e.affects, platformVersion);
+    } catch (err) {
+      return false;
+    }
+  });
+  const names = e => e.cves.concat(e.aliases || []);
+  const missing = ids.filter(id => !matching.some(e => names(e).includes(id)));
+  const listed = ids.length > 0 && missing.length === 0;
+  return { listed, missing, entries: matching.filter(e => names(e).some(id => ids.includes(id))) };
+}
+// ---- end of the copy
+
+async function loadCveStatus(version) {
+  const file = 'target/cve-status-assessments.json';
+  if ((await run(`curl -s -L --fail ${CVE_STATUS_URL} -o ${file}`, { throw: false })).code) {
+    log(`cannot read ${CVE_STATUS_URL}, only the local list is used`);
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file));
+  } catch (error) {
+    log(`${CVE_STATUS_URL} is not json, only the local list is used`);
+    return;
+  }
+  if (doc.schema !== CVE_STATUS_SCHEMA || !Array.isArray(doc.entries)) {
+    log(`${CVE_STATUS_URL} has schema ${doc.schema}, expected ${CVE_STATUS_SCHEMA}, only the local list is used`);
+    return;
+  }
+  cveStatus = { entries: doc.entries, version };
+  log(`Known vulnerabilities: ${doc.entries.length} verdicts from cve-status (generated ${doc.generated_at}) for ${version}, ${Object.keys(cveWhiteList).length} in the local list`);
+}
+
+function knownVulnerability(v, ids) {
+  const asset = cveWhiteList[v];
+  if (asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ')) {
+    return { listed: true, description: asset.description };
+  }
+  const found = cveStatus && lookupVerdicts(cveStatus.entries, v, ids, cveStatus.version);
+  if (found && found.listed) {
+    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}` };
+  }
+  return { listed: false, description: asset && asset.description };
 }
 
 const STYLE = `<style>
@@ -457,11 +520,9 @@ function checkLicenses(licenses) {
 function checkVunerabilities(vuls) {
   let err = "", msg = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
     const line = `  - Vulnerabilities in: ${v} [${Object.keys(vuls[v]).join(', ')}] (${[...new Set(Object.values(vuls[v]).flatMap(o => o.scanner))].join(',')})
-    ${asset ? '👌 ' + asset.description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}\n`;
+    ${description ? '👌 ' + description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}\n`;
     listed ? msg += line: err += line;
   });
   return { err, msg };
@@ -499,13 +560,11 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
-    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + asset.description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
+    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + asset.description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
+    md += `|\`${v}\`${listed ? '<br>👌 ' + description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
       `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
@@ -651,6 +710,11 @@ async function main() {
     !cmd.quick && await run(`dependency-check ${fullOwaspArgs}`);
     sumarizeOWASP('target/dependency-check-report.json', vulnerabilities);
   }
+
+  // A snapshot has no version a verdict can name: `24.10-SNAPSHOT` would compare as the start of
+  // the line, before any fix that shipped in a patch. Judge it as the newest release of its line,
+  // which is the last thing cve-status measured and what the snapshot is built on.
+  await loadCveStatus(currVersion.endsWith('-SNAPSHOT') && prev.lastPatch || currVersion);
 
   const errLic = checkLicenses(licenses);
   const errVul = checkVunerabilities(vulnerabilities).err;
