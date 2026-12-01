@@ -1,0 +1,29 @@
+name: Dependencies
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - run: |
+          wget -q https://github.com/devops-kung-fu/bomber/releases/download/v0.5.1/bomber_0.5.1_linux_amd64.deb
+          sudo dpkg -i bomber_0.5.1_linux_amd64.deb
+      - run: scripts/dependencies.sh dependencies
+        env:
+          OSSINDEX_USER: ${{ secrets.OSSINDEX_USER }}
+          OSSINDEX_TOKEN: ${{ secrets.OSSINDEX_TOKEN }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dependencies
+          path: dependencies
