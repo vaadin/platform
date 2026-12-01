@@ -56,7 +56,7 @@
             "javaVersion": "3.0.1"
         },
         "vaadin-collaboration-engine": {
-            "javaVersion": "25.4.0-beta1"
+            "javaVersion": "25.5-SNAPSHOT"
         }
     },
     "platform": "{{version}}",
