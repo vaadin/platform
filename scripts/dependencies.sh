@@ -18,7 +18,12 @@ curl -sS --fail -o /dev/null -u "$OSSINDEX_USER:$OSSINDEX_TOKEN" \
   https://ossindex.sonatype.org/api/v3/authorized/component-report \
   || { echo "OSS Index rejected the credentials in OSSINDEX_USER/OSSINDEX_TOKEN" >&2; exit 1; }
 
-pubkey=$(cd "$(dirname "$0")" && pwd)/dependencies-public.pem
+scripts=$(cd "$(dirname "$0")" && pwd)
+pubkey=$scripts/dependencies-public.pem
+
+# the boms, bundles and plugin poms are not in git, they are generated from versions.json
+"$scripts/generateBoms.sh"
+
 out=${1:-target/dependencies}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
