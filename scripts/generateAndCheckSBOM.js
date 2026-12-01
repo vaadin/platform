@@ -56,45 +56,13 @@ const licenseWhiteList = [
 const coreLicensesWhiteList = licenseWhiteList.toSpliced(licenseWhiteList.indexOf(VAADIN_LICENSE),1);
 
 const cveWhiteList = {
-  'pkg:maven/io.opentelemetry/opentelemetry-api@1.64.0' : {
-    cves: ['CVE-2026-54285', 'CVE-2026-118259'],
-    description: 'False positive: the advisory is for opentelemetry-js and the CPE that matched targets node.js, not the Java artifact. It reaches the sbom transitively through selenium-remote-driver under vaadin-testbench, a test only dependency. CVE-2026-118259 (GHSA-ccrj-gw8r-854m, fixed in 1.67.0) is a ReDoS in W3CTraceContextPropagator.extract() parsing inbound tracestate headers. Not affected: the artifact reaches the sbom only through selenium-remote-driver under vaadin-testbench, a test only dependency acting as an http client, so untrusted inbound headers are never extracted. Upgrade once selenium ships 1.67.0+.'
-  },
   'pkg:npm/%40apidevtools/json-schema-ref-parser@11.7.2' : {
     cves: ['CVE-2026-15195'],
     description: 'The cve carries a git only range with no version mapping. The affected releases are 15.3.0 to 15.3.5, fixed in 15.3.6, while 11.7.2 predates that line by 17 months. It arrives through swagger-parser 10.1.1, which pins it exactly.'
   },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.3' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/me.friwi/jcef-api@jcef-ca49ada%2Bcef-135.0.20%2Bge7de5c3%2Bchromium-135.0.7049.85' : {
-    cves: ['CVE-2024-21639', 'CVE-2024-21640', 'CVE-2024-9410'],
-    description: 'Wait for the update from the jcefmaven community. Meanwhile the swing-kit is supposed to be used with fixed websites and not to browse the internet, we have a check for that, so the only possible attacker would be the same person that created the swing application, aka our customer devs. so this vulnerability is not classified by us as critical issue'
-  },
-  'pkg:npm/railroad-diagrams@1.0.0' : {
-    cves: ['CVE-2024-26467'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx-npm, we have used for sbom module, FP for us. '
-  },
-  'pkg:npm/libxmljs2@0.35.0' : {
-    cves: ['CVE-2024-34394', 'CVE-2024-34393'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx, we have used for sbom module, FP for us. '
-  },
   'pkg:npm/micromatch@4.0.7' : {
       cves: ['CVE-2024-4067'],
       description: 'Based on the assumption that the code is only run as part of a build, we take this as a false positive. Also we are tracking the development process to upgrade the vulnerable dependencies.'
-  },
-  'pkg:maven/io.netty/netty-common@4.1.118.Final' : {
-    cves: ['CVE-2025-25193'],
-    description: 'the cve has wrong version range, the related commit has been merged and released with 118.Final. referred in netty/issues/14795'
-  },
-  'pkg:maven/com.google.code.gson/gson@2.10' : {
-    cves: ['CVE-2025-53864'],
-    description: 'False positive: gson is used transitively via vaadin-swing-kit-client, but this CVE targets Connect2id Nimbus JOSE + JWT, which is not used in our context.'
   },
   'pkg:maven/org.springframework.security/spring-security-core@6.5.3' : {
      cves: ['CVE-2025-41248'],
@@ -120,10 +88,6 @@ const cveWhiteList = {
     cves: ['CVE-2020-29582', 'CVE-2026-53914'],
     description: 'The impact of this vulnerability is low, instead of taking the risk to break V24 with upgrading kotlin to 2.x, we focus on to not use deprecated API, to not use sensitive data in tests and to clean up the temp folders. CVE-2026-53914 only affects org.jetbrains.kotlin:kotlin-gradle-plugin (unsafe deserialization in the Kotlin build cache); the CPE for the kotlin product matches every kotlin artifact.'
   },
-  'pkg:maven/org.codehaus.plexus/plexus-utils@3.6.1' : {
-    cves: ['CVE-2025-67030'],
-    description: 'FP: Based on https://github.com/advisories/GHSA-6fmv-xxpf-w3cw, version 3.6.1 is the patched version.'
-  },
   'pkg:maven/io.netty/netty-codec-memcache@4.1.135.Final' : {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
@@ -136,66 +100,145 @@ const cveWhiteList = {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
   },
-  'pkg:maven/com.vaadin/vaadin-swing-kit-flow@2.4.2' : {
-    cves: ['CVE-2021-33604'],
-    description: 'false report: this CVE is targeting Vaadin version prior 20, swing-kit-flow is using vaadin 24+ version, the related issue has been fixed.'
-  },
   'pkg:maven/io.netty/netty-transport@4.1.135.Final' : {
     cves: ['CVE-2026-42582'],
     description: 'FP: Based on https://github.com/advisories/GHSA-2c5c-chwr-9hqw, the entire 4.1.x branch of Netty does not contain the HTTP/3 codec sub-module or the QpackDecoder class.'
-  },
-  'pkg:maven/com.networknt/json-schema-validator@1.5.9' : {
-    cves: ['CVE-2025-15104'],
-    description: 'FP: The CVE belongs to Nu Html Checker which produce a false positive on Networknt JSON Schema Validator due to the overlapping keyword or an overly broad CPE mapping rule.'
-  },
-  'pkg:javascript/quill@1.3.7' : {
-    cves: ['CVE-2021-3163'],
-    description: 'Disputed. Researchers have claimed that this issue is not within the product itself, but is intended behavior in a web browser'
-  },
-  'pkg:npm/%40opentelemetry%2Fcore@1.9.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/%40opentelemetry%2Fcore@1.8.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/%40opentelemetry/core@1.9.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
   },
   'pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.24.3' : {
     cves: ['CVE-2026-34477', 'CVE-2026-34479', 'CVE-2026-49844'],
     description: 'False positive: CVE-2026-34477 affects log4j-core (TLS verifyHostName), CVE-2026-34479 affects log4j-1.2-api (Log4j1XmlLayout) and CVE-2026-49844 affects log4j-api (MapMessage JSON serialization). log4j-to-slf4j is only the Log4j API to SLF4J bridge and contains none of that code; osv.dev reports no vulnerabilities for it.'
   },
-  'pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0' : {
-    cves: ['CVE-2026-53914'],
-    description: 'False positive: CVE-2026-53914 only affects org.jetbrains.kotlin:kotlin-gradle-plugin (unsafe deserialization in the Kotlin build cache); the CPE for the kotlin product matches every kotlin artifact.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-api@1.62.0' : {
-    cves: ['CVE-2026-54285', 'CVE-2026-118259'],
-    description: 'False positive: the advisory is for opentelemetry-js (@opentelemetry/core) and the CPE that matched targets node.js, not the Java artifact. CVE-2026-118259 (GHSA-ccrj-gw8r-854m, fixed in 1.67.0) is a ReDoS in W3CTraceContextPropagator.extract() parsing inbound tracestate headers. Not affected: the artifact reaches the sbom only through selenium-remote-driver under vaadin-testbench, a test only dependency acting as an http client, so untrusted inbound headers are never extracted. Upgrade once selenium ships 1.67.0+.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-common@1.65.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'False positive: the advisory is for opentelemetry-js (@opentelemetry/core) and the CPE that matched targets node.js, not the Java artifact.'
-  },
-  'pkg:npm/%40opentelemetry/core@1.8.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'Not affected: @opentelemetry/core is a transitive dep of the browser Web SDK and is used only to ORIGINATE spans. The vulnerable W3CBaggagePropagator.extract() (inbound untrusted baggage parsing) is never on the execution path. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/picomatch@4.0.7' : {
-    cves: ['CVE-2026-112366'],
-    description: 'Build-time only: picomatch is pulled in by vite, rolldown and vite-plugin-checker and is not shipped in production bundles. The ReDoS requires an attacker supplied extglob pattern such as +(*), while the globs come from the developer\'s own build configuration. No fixed version is published on npm yet (4.0.7 is latest); upgrade once available.'
-  },
-  'pkg:npm/lerc@3.0.0' : {
-    cves: ['CVE-2026-10758'],
-    description: 'Not affected: lerc arrives through ol -> geotiff and is only used to decode LERC compressed GeoTIFF imagery. Vaadin Map does not expose a GeoTIFF source, so the decoder is never on the execution path; worst case impact would be a crashed browser tab. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/highcharts@9.2.2' : {
-    cves: ['CVE-2026-118250', 'CVE-2026-118251'],
-    description: 'Fixed in Vaadin Charts without bumping the bundled Highcharts (announced as CVE-2026-107588): vaadin/web-components#12887 ignores reserved segments in series.keys and point option names (CVE-2026-118250) and credits links without a supported URL scheme (CVE-2026-118251). The other Highcharts CVEs of the same disclosure do not affect 9.2.2. Scanners keep flagging 9.2.2 by version only; Vaadin 24.10 keeps Highcharts 9.x, the upgrade to 12.x happened in Vaadin 25.'
-  },
+}
+
+// Verdicts published by https://github.com/vaadin/cve-status, read at build time. A finding either
+// list covers is known; the local list above stays as the fallback when the fetch fails.
+const CVE_STATUS_URL = 'https://vaadin.github.io/cve-status/assessments.json';
+const CVE_STATUS_SCHEMA = 1;
+let cveStatus;
+
+// ---- copied unchanged from vaadin/cve-status scripts/platform/known-vulnerabilities.js, which is
+// ---- tested against the verdicts there. Fix it there and copy it back, do not edit it here.
+// `pkg:npm/%40scope%2Fname@1.2.3?type=jar` -> `pkg:npm/@scope/name`. A scoped npm name keeps its @.
+function basePurl(purl) {
+  let p = purl.split('#')[0].split('?')[0];
+  try { p = decodeURIComponent(p); } catch (e) { /* a malformed escape is compared as written */ }
+  const at = p.lastIndexOf('@');
+  return at > p.lastIndexOf('/') ? p.slice(0, at) : p;
+}
+
+// 25.3.0-beta2 is 25.3, not something before it; 25.4-SNAPSHOT is 25.4.
+function versionTuple(version) {
+  return version.split(/[-+]/)[0].split('.').filter(p => /^\d+$/.test(p)).map(Number);
+}
+
+// alpha, beta, rc, then GA. Throws on anything else, which the caller reads as "does not match".
+function prereleaseTuple(version) {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)(\d+))?$/.exec(version.trim());
+  if (!m) {
+    throw new Error(`not a release or a prerelease of one: ${version}`);
+  }
+  const rank = m[4] ? ['alpha', 'beta', 'rc'].indexOf(m[4]) : 3;
+  return [+m[1], +m[2], +m[3], rank, +(m[5] || 0)];
+}
+
+// Lexicographic, a shorter prefix sorting first, as python compares tuples.
+function compareTuples(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      return a[i] < b[i] ? -1 : 1;
+    }
+  }
+  return a.length - b.length;
+}
+
+// Whether a verdict's `affects`, a platform version range like `>=24.9,<25.3`, covers a platform
+// version. A bound is compared on the precision it was written with, so `>=24.9` is about the line.
+function matchesVersion(affects, version) {
+  if (!affects || affects.trim() === '*') {
+    return true;
+  }
+  const target = versionTuple(version);
+  for (const raw of affects.split(',')) {
+    const clause = raw.trim();
+    const m = /^(>=|<=|>|<|==)?\s*([0-9][0-9.]*(?:-[a-z]+[0-9]+)?)$/.exec(clause);
+    if (!m) {
+      throw new Error(`unsupported affects clause: ${clause}`);
+    }
+    const op = m[1] || '==';
+    let left, right;
+    if (m[2].includes('-')) {
+      left = prereleaseTuple(version);
+      right = prereleaseTuple(m[2]);
+    } else {
+      right = versionTuple(m[2]);
+      left = target.slice(0, right.length);
+    }
+    const c = compareTuples(left, right);
+    if ((op === '>=' && c < 0) || (op === '>' && c <= 0) || (op === '<=' && c > 0)
+        || (op === '<' && c >= 0) || (op === '==' && c !== 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Whether every advisory id reported on `purl` is covered by some verdict that names this package
+// and whose range covers `platformVersion`. An id is covered when the verdict names it or one of
+// its aliases, since osv-scanner prints `BIT-tomcat-2026-43515` beside `CVE-2026-43515`. Several
+// verdicts may share the package, one per batch of advisories, so the ids are covered by their
+// union; one id no verdict names keeps it unknown. A range that cannot be read covers nothing,
+// which fails towards red.
+function lookupVerdicts(entries, purl, ids, platformVersion) {
+  const base = basePurl(purl);
+  const matching = entries.filter(e => {
+    const pattern = basePurl(e.purl);
+    if (e.match === 'prefix' ? !base.startsWith(pattern.replace(/\*$/, '')) : base !== pattern) {
+      return false;
+    }
+    try {
+      return matchesVersion(e.affects, platformVersion);
+    } catch (err) {
+      return false;
+    }
+  });
+  const names = e => e.cves.concat(e.aliases || []);
+  const missing = ids.filter(id => !matching.some(e => names(e).includes(id)));
+  const listed = ids.length > 0 && missing.length === 0;
+  return { listed, missing, entries: matching.filter(e => names(e).some(id => ids.includes(id))) };
+}
+// ---- end of the copy
+
+async function loadCveStatus(version) {
+  const file = 'target/cve-status-assessments.json';
+  if ((await run(`curl -s -L --fail ${CVE_STATUS_URL} -o ${file}`, { throw: false })).code) {
+    log(`cannot read ${CVE_STATUS_URL}, only the local list is used`);
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file));
+  } catch (error) {
+    log(`${CVE_STATUS_URL} is not json, only the local list is used`);
+    return;
+  }
+  if (doc.schema !== CVE_STATUS_SCHEMA || !Array.isArray(doc.entries)) {
+    log(`${CVE_STATUS_URL} has schema ${doc.schema}, expected ${CVE_STATUS_SCHEMA}, only the local list is used`);
+    return;
+  }
+  cveStatus = { entries: doc.entries, version };
+  log(`Known vulnerabilities: ${doc.entries.length} verdicts from cve-status (generated ${doc.generated_at}) for ${version}, ${Object.keys(cveWhiteList).length} in the local list`);
+}
+
+function knownVulnerability(v, ids) {
+  const asset = cveWhiteList[v];
+  if (asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ')) {
+    return { listed: true, description: asset.description };
+  }
+  const found = cveStatus && lookupVerdicts(cveStatus.entries, v, ids, cveStatus.version);
+  if (found && found.listed) {
+    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}` };
+  }
+  return { listed: false, description: asset && asset.description };
 }
 
 const STYLE = `<style>
@@ -524,11 +567,9 @@ function checkLicenses(licenses, whiteList) {
 function checkVunerabilities(vuls) {
   let err = "", msg = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
     const line = `  - Vulnerabilities in: ${v} [${Object.keys(vuls[v]).join(', ')}] (${[...new Set(Object.values(vuls[v]).flatMap(o => o.scanner))].join(',')})
-    ${asset ? '👌 ' + asset.description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}\n`;
+    ${description ? '👌 ' + description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}\n`;
     listed ? msg += line: err += line;
   });
   return { err, msg };
@@ -566,16 +607,14 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls, known) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ') || false;
+    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
     if (known != listed) {
       return;
     }
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
-    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + asset.description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
+    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + asset.description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
+    md += `|\`${v}\`${listed ? '<br>👌 ' + description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
       `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
@@ -734,6 +773,11 @@ async function main() {
   }
 
 
+
+  // A snapshot has no version a verdict can name: `24.10-SNAPSHOT` would compare as the start of
+  // the line, before any fix that shipped in a patch. Judge it as the newest release of its line,
+  // which is the last thing cve-status measured and what the snapshot is built on.
+  await loadCveStatus(currVersion.endsWith('-SNAPSHOT') && prev.lastPatch || currVersion);
 
   const errLic = checkLicenses(licenses, licenseWhiteList);
   const errVul = checkVunerabilities(vulnerabilities).err;
