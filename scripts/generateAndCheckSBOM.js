@@ -55,37 +55,9 @@ const licenseWhiteList = [
 const coreLicensesWhiteList = licenseWhiteList.toSpliced(licenseWhiteList.indexOf(VAADIN_LICENSE),1);
 
 const cveWhiteList = {
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.3' : {
-    cves: ['CVE-2023-35116'],
-    description: 'Not a valid CVE report based on the vendor analysis and [research](https://github.com/FasterXML/jackson-databind/issues/3972)'
-  },
-  'pkg:maven/me.friwi/jcef-api@jcef-99c2f7a%2Bcef-127.3.1%2Bg6cbb30e%2Bchromium-127.0.6533.100' : {
-    cves: ['CVE-2024-21639', 'CVE-2024-21640'],
-    description: 'Wait for the update from the jcefmaven community. Meanwhile the swing-kit is supposed to be used with fixed websites and not to browse the internet, we have a check for that, so the only possible attacker would be the same person that created the swing application, aka our customer devs. so this vulnerability is not classified by us as critical issue'
-  },
-  'pkg:npm/railroad-diagrams@1.0.0' : {
-    cves: ['CVE-2024-26467'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx-npm, we have used for sbom module, FP for us. '
-  },
-  'pkg:npm/libxmljs2@0.35.0' : {
-    cves: ['CVE-2024-34394', 'CVE-2024-34393'],
-    description: 'This is coming from the tools, @cyclonedx/cyclonedx, we have used for sbom module, FP for us. '
-  },
   'pkg:npm/micromatch@4.0.7' : {
       cves: ['CVE-2024-4067'],
       description: 'Based on the assumption that the code is only run as part of a build, we take this as a false positive. Also we are tracking the development process to upgrade the vulnerable dependencies.'
-  },
-  'pkg:maven/io.netty/netty-common@4.1.118.Final' : {
-    cves: ['CVE-2025-25193'],
-    description: 'the cve has wrong version range, the related commit has been merged and released with 118.Final. referred in netty/issues/14795'
-  },
-  'pkg:maven/com.google.code.gson/gson@2.10' : {
-    cves: ['CVE-2025-53864'],
-    description: 'False positive: gson is used transitively via vaadin-swing-kit-client, but this CVE targets Connect2id Nimbus JOSE + JWT, which is not used in our context.'
   },
   'pkg:maven/org.jetbrains.kotlin/kotlin-reflect@1.9.20' : {
     cves: ['CVE-2020-29582', 'CVE-2026-53914'],
@@ -99,69 +71,17 @@ const cveWhiteList = {
     cves: ['CVE-2020-29582', 'CVE-2026-53914'],
     description: 'False positive: CVE-2020-29582 was fixed in Kotlin 1.4.21; CVE-2026-53914 affects build cache metadata (compiler/build tooling), not the runtime library. Matched via the generic jetbrains:kotlin CPE.'
   },
-  'pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0' : {
-    cves: ['CVE-2026-53914'],
-    description: 'False positive: CVE-2026-53914 affects build cache metadata (compiler/build tooling), not the runtime library. Matched via the generic jetbrains:kotlin CPE.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-api-incubator@1.44.1-alpha' : {
-    cves: ['CVE-2026-54285'],
-    description: 'False positive: CVE-2026-54285 affects opentelemetry-js, matched via a node.js CPE against a Java artifact.'
-  },
-  'pkg:maven/io.opentelemetry/opentelemetry-common@1.66.0' : {
-    cves: ['CVE-2026-54285'],
-    description: 'False positive: CVE-2026-54285 affects opentelemetry-js, matched via a node.js CPE against a Java artifact.'
-  },
-  'pkg:maven/com.vaadin/vaadin-swing-kit-flow@2.4.1' : {
-    cves: ['CVE-2021-33604'],
-    description: 'False positive: CVE-2021-33604 is an old flow-server issue, matched via the generic vaadin CPE.'
-  },
-  'pkg:maven/org.cyclonedx/cyclonedx-core-java@9.0.4' : {
-    cves: ['CVE-2025-64518'],
-    description: 'This is coming from the build tools (maven plugin), not shipped at runtime, FP for us.'
-  },
-  'pkg:maven/org.codehaus.plexus/plexus-utils@3.4.2' : {
-    cves: ['CVE-2025-67030'],
-    description: 'This is coming from the build tools (maven plugin), not shipped at runtime, FP for us.'
-  },
-  'pkg:javascript/quill@1.3.7' : {
-    cves: ['CVE-2021-3163'],
-    description: 'The CVE is disputed by the vendor, the reported behavior is not considered a vulnerability in quill.'
-  },
   'pkg:maven/com.vaadin/vaadin@24.7-SNAPSHOT' : {
     cves: ['CVE-2025-15022', 'GHSA-c7v7-rqfm-f44j', 'CVE-2026-2742'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.7 branch.'
-  },
-  'pkg:maven/com.vaadin/vaadin-core@24.7-SNAPSHOT' : {
-    cves: ['CVE-2026-2742', 'CVE-2026-2741'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.7 branch.'
-  },
-  'pkg:maven/com.vaadin/flow-server@24.7-SNAPSHOT' : {
-    cves: ['CVE-2026-2742'],
     description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.7 branch.'
   },
   'pkg:maven/com.vaadin/vaadin-server@24.7-SNAPSHOT' : {
     cves: ['CVE-2025-15022'],
     description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.7 branch.'
   },
-  'pkg:maven/com.vaadin/vaadin-spreadsheet-flow@24.7-SNAPSHOT' : {
-    cves: ['CVE-2025-15022'],
-    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are included in the 24.7 branch.'
-  },
   'pkg:maven/com.vaadin/vaadin-upload-flow@24.7-SNAPSHOT' : {
     cves: ['GHSA-94g8-xv23-7656'],
     description: 'False positive: the scanners do not compare SNAPSHOT versions, the fix is included since 24.7.7.'
-  },
-  'pkg:npm/picomatch@4.0.7' : {
-    cves: ['CVE-2026-112366'],
-    description: 'Build-time only: picomatch is pulled in by vite, rolldown and vite-plugin-checker and is not shipped in production bundles. The ReDoS requires an attacker supplied extglob pattern such as +(*), while the globs come from the developer\'s own build configuration. No fixed version is published on npm yet (4.0.7 is latest); upgrade once available.'
-  },
-  'pkg:npm/lerc@3.0.0' : {
-    cves: ['CVE-2026-10758'],
-    description: 'Not affected: lerc arrives through ol -> geotiff and is only used to decode LERC compressed GeoTIFF imagery. Vaadin Map does not expose a GeoTIFF source, so the decoder is never on the execution path; worst case impact would be a crashed browser tab. vulnerable_code_not_in_execute_path.'
-  },
-  'pkg:npm/highcharts@9.2.2' : {
-    cves: ['CVE-2026-118250', 'CVE-2026-118251'],
-    description: 'Fixed in Vaadin Charts without bumping the bundled Highcharts (announced as CVE-2026-107588): vaadin/web-components#12918 ignores reserved segments in series.keys and point option names (CVE-2026-118250) and credits links without a supported URL scheme (CVE-2026-118251). The other Highcharts CVEs of the same disclosure do not affect 9.2.2. Scanners keep flagging 9.2.2 by version only; Vaadin 24.7 keeps Highcharts 9.x, the upgrade to 12.x happened in Vaadin 25.'
   },
 }
 
