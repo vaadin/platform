@@ -24,6 +24,19 @@
         {{javadeps}}
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- snapshot components declare a snapshot flow, the bundles must be built with the flow the platform ships -->
+            <dependency>
+                <groupId>com.vaadin</groupId>
+                <artifactId>flow-bom</artifactId>
+                <version>${flow.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>com.vaadin</groupId>
