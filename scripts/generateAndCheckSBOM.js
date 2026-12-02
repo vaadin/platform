@@ -266,18 +266,19 @@ async function loadCveStatus(version) {
 function knownVulnerability(v, ids) {
   const asset = cveWhiteList[v];
   if (asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ')) {
-    return { listed: true, description: asset.description };
+    return { listed: true, description: asset.description, status: 'known' };
   }
   const found = cveStatus && lookupKnown(cveStatus.doc, v, ids, cveStatus.version);
   if (found && found.listed && found.owner === 'spring-boot') {
     // a real risk, but its version comes from the Spring Boot the application uses, not from Vaadin
     const advice = [...new Set(found.entries.filter(e => e.owner).map(e => e.workaround || e.fix_expected).filter(Boolean))];
-    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}` };
+    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}`, status: 'from Spring Boot, not Vaadin' };
   }
   if (found && found.listed) {
-    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}` };
+    const status = [...new Set(found.entries.map(e => (e.applicability || 'known').replace(/_/g, ' ')))].join(', ');
+    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}`, status };
   }
-  return { listed: false, description: asset && asset.description };
+  return { listed: false, description: asset && asset.description, status: 'blocking' };
 }
 
 const STYLE = `<style>
@@ -475,7 +476,9 @@ function sortReleases(releases) {
 
 async function getReleases() {
   return (await run(`git ls-remote --tags origin`, { debug: false }))
-    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, '')).filter(l => /^[2-9][3-9]\.\d/.test(l));
+    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, ''))
+    // only version tags: 24.4.x.branch sorted as the newest 24.4 and was taken as the last patch
+    .filter(l => /^[2-9][3-9]\.\d+\.\d+(-(alpha|beta|rc)\d+)?$/.test(l));
 }
 
 async function getBranches() {
@@ -620,6 +623,26 @@ function checkVunerabilities(vuls) {
   return { err, msg };
 }
 
+// One line per package for the pull request comment, which the whole report used to fill: the
+// CPEs, every id and every verdict text are in the run, which the comment links.
+function packageName(purl) {
+  const [, type, path] = purl.match(/^pkg:([^/]+)\/(.*)$/) || [, '', purl];
+  const name = decodeURIComponent(path);
+  return type === 'maven' ? name.replace(/^[^/]+\//, '') : name;
+}
+
+function compactVulnerabilities(vuls) {
+  const blocking = [], known = [];
+  Object.keys(vuls).forEach(v => {
+    const ids = Object.keys(vuls[v]).filter(id => !/^BIT-/.test(id));
+    const { listed, status } = knownVulnerability(v, Object.keys(vuls[v]));
+    const first = ids.find(id => /^CVE-/.test(id)) || ids[0];
+    const line = `- ${listed ? '🟠' : '🚫'} \`${packageName(v)}\` ${first}${ids.length > 1 ? ` +${ids.length - 1}` : ''}: ${status}`;
+    (listed ? known : blocking).push(line);
+  });
+  return { blocking, known };
+}
+
 function checkDifferencess(summary) {
   const comps = summary.components;
   let ret = "";
@@ -652,15 +675,20 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls, known) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
+    const { listed, description, status } = knownVulnerability(v, Object.keys(vuls[v]));
     if (known != listed) {
       return;
     }
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
+    const ids = Object.keys(vuls[v]);
+    // folded, so a package with fifty advisories or a long verdict takes one line until opened
+    const text = (description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;');
+    const statusMd = text ? `<details><summary>${listed ? '👌' : '🚫'} ${status}</summary>${text}</details>` : `🚫 ${status}`;
+    const idsMd = `<details><summary>${ids.length} ${ids.length > 1 ? 'ids' : 'id'}</summary><ul><li>${ids.map(o =>
+      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></details>`;
     html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
-      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
+    md += `|\`${v}\`<br>${statusMd}|${idsMd}|\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
   md && (md = "| Package | CVEs |\n|-------|--------|\n" + md);
@@ -830,6 +858,7 @@ async function main() {
   let md = "";
   let html = `${STYLE}<h2>V${currVersion} Dependencies Report</h2>\n`;
   let errMsg = "#### Dependencies Report\n\n";
+  let changed = 0;
   if (errVul) {
     errMsg += `- 🚫 Vulnerabilities:\n\n${errVul}\n`;
     md += `\n### 🚫 Found Vulnerabilities\n`;
@@ -900,6 +929,7 @@ async function main() {
         md += cnt;
         html += cnt;
         if (v === prev.lastPatch) {
+          changed = Object.values(sum.components).filter(c => c.status !== 'same').length;
           const errDiff = checkDifferencess(sum);
           if (errDiff) {
             errMsg += `- 🟠 Changes in ${currVersion} since V${v}\n${errDiff}`;
@@ -914,7 +944,13 @@ async function main() {
   ghaStepReport(md);
   fs.writeFileSync('target/dependencies.html', html);
 
-  ghaSetEnv('DEPENDENCIES_REPORT', errMsg);
+  const { blocking, known } = compactVulnerabilities(vulnerabilities);
+  const title = blocking.length
+    ? `#### 🚫 SBOM: ${blocking.length} blocking, ${known.length} known`
+    : `#### ✅ SBOM: nothing blocks, ${known.length} known`;
+  const footer = [errLic ? `🚫 ${errLic.trim().split('\n').length} license issues` : '📔 Licenses ok'];
+  changed && footer.push(`${changed} packages changed since ${prev.lastPatch}`);
+  ghaSetEnv('DEPENDENCIES_REPORT', [title, '', ...blocking, ...known, '', footer.join(' · ')].join('\n'));
 
   err(errMsg);
   await onExit()
