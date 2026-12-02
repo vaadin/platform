@@ -409,7 +409,9 @@ function sortReleases(releases) {
 
 async function getReleases() {
   return (await run(`git ls-remote --tags origin`, { debug: false }))
-    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, '')).filter(l => /^[2-9][3-9]\.\d/.test(l));
+    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, ''))
+    // only version tags: 24.4.x.branch sorted as the newest 24.4 and was taken as the last patch
+    .filter(l => /^[2-9][3-9]\.\d+\.\d+(-(alpha|beta|rc)\d+)?$/.test(l));
 }
 
 async function getBranches() {
