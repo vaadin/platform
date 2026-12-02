@@ -15,12 +15,26 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
+    <!-- Resolved the way a Vaadin application resolves it, so the CVE check reports what a
+         customer deploys and the verdicts published by vaadin/cve-status, scanned from an
+         application of this same shape, apply to it. An application inherits
+         spring-boot-starter-parent and imports vaadin-bom: what vaadin-bom manages wins, being
+         declared in the application itself, and Spring Boot decides everything else (spring,
+         tomcat, logback, jackson). Importing vaadin-bom first and spring-boot-dependencies
+         second gives the same precedence without changing the parent. -->
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-bom</artifactId>
                 <version>${project.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring.boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
