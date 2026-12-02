@@ -78,7 +78,7 @@
             "pro": true
         },
         "vaadin-testbench": {
-            "javaVersion": "25.4.0-beta3",
+            "javaVersion": "25.4.0-rc1",
             "pro": true
         }
     }
