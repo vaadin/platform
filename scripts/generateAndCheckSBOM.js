@@ -264,7 +264,9 @@ function sortReleases(releases) {
 
 async function getReleases() {
   return (await run(`git ls-remote --tags origin`, { debug: false }))
-    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, '')).filter(l => /^[2-9][3-9]\.\d/.test(l));
+    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, ''))
+    // only version tags: 24.4.x.branch sorted as the newest 24.4 and was taken as the last patch
+    .filter(l => /^[2-9][3-9]\.\d+\.\d+(-(alpha|beta|rc)\d+)?$/.test(l));
 }
 
 async function getBranches() {
@@ -395,6 +397,12 @@ function checkLicenses(licenses) {
   return ret;
 }
 
+function knownVulnerability(v, ids) {
+  const asset = cveWhiteList[v];
+  const listed = !!asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ');
+  return { listed, description: asset && asset.description, status: listed ? 'known' : 'blocking' };
+}
+
 function checkVunerabilities(vuls) {
   let err = "", msg = "";
   Object.keys(vuls).forEach(v => {
@@ -407,6 +415,26 @@ function checkVunerabilities(vuls) {
     listed ? msg += line: err += line;
   });
   return { err, msg };
+}
+
+// One line per package for the pull request comment, which the whole report used to fill: the
+// CPEs, every id and every verdict text are in the run, which the comment links.
+function packageName(purl) {
+  const [, type, path] = purl.match(/^pkg:([^/]+)\/(.*)$/) || [, '', purl];
+  const name = decodeURIComponent(path);
+  return type === 'maven' ? name.replace(/^[^/]+\//, '') : name;
+}
+
+function compactVulnerabilities(vuls) {
+  const blocking = [], known = [];
+  Object.keys(vuls).forEach(v => {
+    const ids = Object.keys(vuls[v]).filter(id => !/^BIT-/.test(id));
+    const { listed, status } = knownVulnerability(v, Object.keys(vuls[v]));
+    const first = ids.find(id => /^CVE-/.test(id)) || ids[0];
+    const line = `- ${listed ? '🟠' : '🚫'} \`${packageName(v)}\` ${first}${ids.length > 1 ? ` +${ids.length - 1}` : ''}: ${status}`;
+    (listed ? known : blocking).push(line);
+  });
+  return { blocking, known };
 }
 
 function checkDifferencess(summary) {
@@ -441,14 +469,17 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description, status } = knownVulnerability(v, Object.keys(vuls[v]));
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
-    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + asset.description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
+    const ids = Object.keys(vuls[v]);
+    // folded, so a package with fifty advisories or a long verdict takes one line until opened
+    const text = (description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;');
+    const statusMd = text ? `<details><summary>${listed ? '👌' : '🚫'} ${status}</summary>${text}</details>` : `🚫 ${status}`;
+    const idsMd = `<details><summary>${ids.length} ${ids.length > 1 ? 'ids' : 'id'}</summary><ul><li>${ids.map(o =>
+      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></details>`;
+    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + asset.description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
-      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
+    md += `|\`${v}\`<br>${statusMd}|${idsMd}|\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
   md && (md = "| Package | CVEs |\n|-------|--------|\n" + md);
@@ -592,6 +623,7 @@ async function main() {
   let md = "";
   let html = `${STYLE}<h2>V${currVersion} Dependencies Report</h2>\n`;
   let errMsg = "#### Dependencies Report\n\n";
+  let changed = 0;
 
   if (msgVul) {
     errMsg += `- 🟠 Known Vulnerabilities:\n\n${msgVul}\n`;
@@ -644,6 +676,7 @@ async function main() {
         md += cnt;
         html += cnt;
         if (v === prev.lastPatch) {
+          changed = Object.values(sum.components).filter(c => c.status !== 'same').length;
           const errDiff = checkDifferencess(sum);
           if (errDiff) {
             errMsg += `- 🟠 Changes in ${currVersion} since V${v}\n${errDiff}`;
@@ -658,7 +691,13 @@ async function main() {
   ghaStepReport(md);
   fs.writeFileSync('target/dependencies.html', html);
 
-  ghaSetEnv('DEPENDENCIES_REPORT', errMsg);
+  const { blocking, known } = compactVulnerabilities(vulnerabilities);
+  const title = blocking.length
+    ? `#### 🚫 SBOM: ${blocking.length} blocking, ${known.length} known`
+    : `#### ✅ SBOM: nothing blocks, ${known.length} known`;
+  const footer = [errLic ? `🚫 ${errLic.trim().split('\n').length} license issues` : '📔 Licenses ok'];
+  changed && footer.push(`${changed} packages changed since ${prev.lastPatch}`);
+  ghaSetEnv('DEPENDENCIES_REPORT', [title, '', ...blocking, ...known, '', footer.join(' · ')].join('\n'));
 
   err(errMsg);
   await onExit()
