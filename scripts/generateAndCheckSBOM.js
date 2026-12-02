@@ -480,10 +480,16 @@ function sumarizeOSV(f, summary) {
   res.results && res.results.forEach(r => {
     r.packages.forEach(p => {
       p.vulnerabilities.forEach(v => {
-        v.affected.forEach(a => {
-          const pkg = a.package.purl + "@" + p.package.version;
+        // an advisory lists every package it covers, report only the one scanned
+        const own = v.affected.filter(a => a.package && a.package.name === p.package.name
+          && a.package.ecosystem === p.package.ecosystem);
+        const purls = [...new Set((own.length ? own : v.affected).map(a => a.package.purl))];
+        // advisories with no CVE alias are reported by their own id, as bomber does
+        const ids = v.aliases && v.aliases.length ? v.aliases : [v.id];
+        purls.forEach(purl => {
+          const pkg = purl + "@" + p.package.version;
           summary[pkg] = summary[pkg] || {};
-          v.aliases && v.aliases.forEach(id => {
+          ids.forEach(id => {
             summary[pkg][id] = summary[pkg][id] || {};
             summary[pkg][id].title = v.summary;
             summary[pkg][id].details = v.details;
