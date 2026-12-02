@@ -206,7 +206,7 @@ function knownVulnerability(v, ids) {
   if (found && found.listed && found.owner === 'spring-boot') {
     // a real risk, but its version comes from the Spring Boot the application uses, not from Vaadin
     const advice = [...new Set(found.entries.filter(e => e.owner).map(e => e.workaround || e.fix_expected).filter(Boolean))];
-    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}`, status: 'Spring Boot' };
+    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}`, status: 'from Spring Boot, not Vaadin' };
   }
   if (found && found.listed) {
     const status = [...new Set(found.entries.map(e => (e.applicability || 'known').replace(/_/g, ' ')))].join(', ');
@@ -608,12 +608,17 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
+    const { listed, description, status } = knownVulnerability(v, Object.keys(vuls[v]));
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
+    const ids = Object.keys(vuls[v]);
+    // folded, so a package with fifty advisories or a long verdict takes one line until opened
+    const text = (description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;');
+    const statusMd = text ? `<details><summary>${listed ? '👌' : '🚫'} ${status}</summary>${text}</details>` : `🚫 ${status}`;
+    const idsMd = `<details><summary>${ids.length} ${ids.length > 1 ? 'ids' : 'id'}</summary><ul><li>${ids.map(o =>
+      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></details>`;
     html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
-      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
+    md += `|\`${v}\`<br>${statusMd}|${idsMd}|\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
   md && (md = "| Package | CVEs |\n|-------|--------|\n" + md);
