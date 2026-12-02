@@ -1,0 +1,4 @@
+# Drafts stay on disk: once an issue is posted its draft means nothing, the issue is the record.
+*.md
+!README.md
+posted.txt

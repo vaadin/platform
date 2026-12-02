@@ -1,3 +1,0 @@
-Correction: this is not specific to 25.3. A later attempt of the same PiT run failed identically on **25.2.1**, so the version correlation I reported was an artifact of the attempt I looked at, and the Flow event bus part of my reasoning does not hold.
-
-The code path still seems to be the issue: `CollaborationAvatarGroup` resolves the engine through `ceSupplier.get()` while the connection is deactivating, and that needs a current `VaadinService`. Whether it throws looks like it depends on whether one is still bound to the thread, which would make this latent and timing sensitive rather than a regression. It reproduces in CI across attempts, never locally in six tries.

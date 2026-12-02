@@ -1,3 +1,3 @@
 # PiT issues
 
-Drafts and reproducers of the issues filed while testing Vaadin releases (PiT) and in the hackathons, one folder per release: `<X.Y>/NN-name.md` for the drafts, `<X.Y>/projects/NN-name.zip` for the reproducer projects, and `<X.Y>/posted.txt` for where each draft went. Issues link the zips by commit SHA, so this branch is never rewritten or deleted. The issues themselves are listed in the `Platform X.Y PiT Issues` tracker of this repository.
+Files linked from the issues filed while testing Vaadin releases (PiT) and in the hackathons: reproducer projects and screenshots, in one folder per issue, `<X.Y>/<repo>-<number>/`. Issues link them by commit SHA, so this branch is never rewritten or deleted. Drafts are not kept: the issue is the record. The issues are listed in the `Platform X.Y PiT Issues` tracker of this repository.
