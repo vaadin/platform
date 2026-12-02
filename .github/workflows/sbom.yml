@@ -120,7 +120,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           MARKER='<!-- dependencies_report -->'
-          BODY=$(printf '%s\n%s\n[[Click for more Details](%s)]' "$MARKER" "$REPORT" "$RUN_URL")
+          BODY=$(printf '%s\n%s · [Details](%s)' "$MARKER" "$REPORT" "$RUN_URL")
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
             --jq "map(select(.body | startswith(\"$MARKER\"))) | .[0].id // empty")
           if [ -n "$id" ]; then
