@@ -1,0 +1,37 @@
+# PiT patch for start, NOT applied. Kept in case it is still needed.
+#
+# Fixes only the npm ERESOLVE (typescript 7 vs @typescript-eslint peer).
+# Verified: ERESOLVE gone, but the starter still fails on 70 TS2339/TS2694
+# errors in its own compiler API tooling. So it does not turn start green.
+#
+# Apply only if vaadin/start#3727 (compiler API import) is fixed AND
+# vaadin/flow#25416 (Flow overwriting the app typescript pin) is not.
+# If flow#25416 is fixed, this patch becomes dead code: drop it.
+#
+# git apply < start-npmrc-patch.diff   (from platform-in-test-script root)
+
+diff --git a/scripts/pit/lib/lib-patch-v25.3.sh b/scripts/pit/lib/lib-patch-v25.3.sh
+index 86defc05..16b56495 100644
+--- a/scripts/pit/lib/lib-patch-v25.3.sh
++++ b/scripts/pit/lib/lib-patch-v25.3.sh
+@@ -17,6 +17,20 @@ applyv253patches() {
+       ## Align it with the property so the version bump takes effect. See vaadin/quarkus#316.
+       ## perl -0777 -pi -e 's|(<artifactId>vaadin-quarkus-extension</artifactId>\s*<version>)[^<]+(</version>)|${1}\${vaadin.version}${2}|s' pom.xml
+       ##;;
++    start)
++      ## Flow 25.3 pins typescript 7 (vaadin/flow#25169) and TaskUpdatePackages writes it into
++      ## the project package.json, overriding the 6.0.3 the repo declares. No release of
++      ## @typescript-eslint supports typescript 7 yet: 8.69.0 and its canary still peer on
++      ## ">=4.8.4 <6.1.0", so npm install aborts with ERESOLVE before the frontend is built.
++      ## Same remedy Vaadin applied to the same conflict in vaadin/docs#5181. Flow writes
++      ## .npmrc only when pnpm is enabled, and never overwrites one it did not generate,
++      ## so this survives the frontend tasks.
++      ## Remove when @typescript-eslint ships a release that peers on typescript 7.
++      if [ -f package.json ] && ! grep -q legacy-peer-deps .npmrc 2>/dev/null; then
++        runCmd -f "Enabling legacy-peer-deps (typescript 7 vs @typescript-eslint peer)" \
++          "echo legacy-peer-deps=true >> .npmrc"
++      fi
++      ;;
+     hilla-crm-tutorial)
+       ## @vaadin/react-components 25.3 added a SelectItem *component* (a value), so the
+       ## former SelectItem *type* is now exported as SelectItemData. Using SelectItem in a
