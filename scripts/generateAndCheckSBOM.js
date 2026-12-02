@@ -200,18 +200,19 @@ async function loadCveStatus(version) {
 function knownVulnerability(v, ids) {
   const asset = cveWhiteList[v];
   if (asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ')) {
-    return { listed: true, description: asset.description };
+    return { listed: true, description: asset.description, status: 'known' };
   }
   const found = cveStatus && lookupKnown(cveStatus.doc, v, ids, cveStatus.version);
   if (found && found.listed && found.owner === 'spring-boot') {
     // a real risk, but its version comes from the Spring Boot the application uses, not from Vaadin
     const advice = [...new Set(found.entries.filter(e => e.owner).map(e => e.workaround || e.fix_expected).filter(Boolean))];
-    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}` };
+    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}`, status: 'Spring Boot' };
   }
   if (found && found.listed) {
-    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}` };
+    const status = [...new Set(found.entries.map(e => (e.applicability || 'known').replace(/_/g, ' ')))].join(', ');
+    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}`, status };
   }
-  return { listed: false, description: asset && asset.description };
+  return { listed: false, description: asset && asset.description, status: 'blocking' };
 }
 
 const STYLE = `<style>
@@ -553,6 +554,26 @@ function checkVunerabilities(vuls) {
   return { err, msg };
 }
 
+// One line per package for the pull request comment, which the whole report used to fill: the
+// CPEs, every id and every verdict text are in the run, which the comment links.
+function packageName(purl) {
+  const [, type, path] = purl.match(/^pkg:([^/]+)\/(.*)$/) || [, '', purl];
+  const name = decodeURIComponent(path);
+  return type === 'maven' ? name.replace(/^[^/]+\//, '') : name;
+}
+
+function compactVulnerabilities(vuls) {
+  const blocking = [], known = [];
+  Object.keys(vuls).forEach(v => {
+    const ids = Object.keys(vuls[v]).filter(id => !/^BIT-/.test(id));
+    const { listed, status } = knownVulnerability(v, Object.keys(vuls[v]));
+    const first = ids.find(id => /^CVE-/.test(id)) || ids[0];
+    const line = `- ${listed ? '🟠' : '🚫'} \`${packageName(v)}\` ${first}${ids.length > 1 ? ` +${ids.length - 1}` : ''}: ${status}`;
+    (listed ? known : blocking).push(line);
+  });
+  return { blocking, known };
+}
+
 function checkDifferencess(summary) {
   const comps = summary.components;
   let ret = "";
@@ -747,6 +768,7 @@ async function main() {
   let md = "";
   let html = `${STYLE}<h2>V${currVersion} Dependencies Report</h2>\n`;
   let errMsg = "#### Dependencies Report\n\n";
+  let changed = 0;
 
   if (msgVul) {
     errMsg += `- 🟠 Known Vulnerabilities:\n\n${msgVul}\n`;
@@ -799,6 +821,7 @@ async function main() {
         md += cnt;
         html += cnt;
         if (v === prev.lastPatch) {
+          changed = Object.values(sum.components).filter(c => c.status !== 'same').length;
           const errDiff = checkDifferencess(sum);
           if (errDiff) {
             errMsg += `- 🟠 Changes in ${currVersion} since V${v}\n${errDiff}`;
@@ -813,7 +836,13 @@ async function main() {
   ghaStepReport(md);
   fs.writeFileSync('target/dependencies.html', html);
 
-  ghaSetEnv('DEPENDENCIES_REPORT', errMsg);
+  const { blocking, known } = compactVulnerabilities(vulnerabilities);
+  const title = blocking.length
+    ? `#### 🚫 SBOM: ${blocking.length} blocking, ${known.length} known`
+    : `#### ✅ SBOM: nothing blocks, ${known.length} known`;
+  const footer = [errLic ? `🚫 ${errLic.trim().split('\n').length} license issues` : '📔 Licenses ok'];
+  changed && footer.push(`${changed} packages changed since ${prev.lastPatch}`);
+  ghaSetEnv('DEPENDENCIES_REPORT', [title, '', ...blocking, ...known, '', footer.join(' · ')].join('\n'));
 
   err(errMsg);
   await onExit()
