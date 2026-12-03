@@ -42,6 +42,22 @@ const licenseWhiteList = [
 ];
 
 const cveWhiteList = {
+  'pkg:maven/com.vaadin/vaadin@23.6-SNAPSHOT' : {
+    cves: ['CVE-2025-15022', 'GHSA-c7v7-rqfm-f44j', 'CVE-2026-2742'],
+    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fixes are in 23.6.2 (upload), 23.6.6 (spreadsheet) and 23.6.7 (flow).'
+  },
+  'pkg:maven/com.vaadin/vaadin-core@23.6-SNAPSHOT' : {
+    cves: ['CVE-2026-2742', 'CVE-2026-2741'],
+    description: 'False positive: the scanners do not compare SNAPSHOT versions, both are fixed in flow 23.6.7 and the platform resolves a later flow.'
+  },
+  'pkg:maven/com.vaadin/vaadin-upload-flow@23.6-SNAPSHOT' : {
+    cves: ['GHSA-94g8-xv23-7656'],
+    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fix is included since 23.6.2.'
+  },
+  'pkg:maven/com.vaadin/vaadin-spreadsheet-flow@23.6-SNAPSHOT' : {
+    cves: ['CVE-2025-15022'],
+    description: 'False positive: the scanners do not compare SNAPSHOT versions, the fix is included since 23.6.6.'
+  },
   'pkg:maven/org.springframework/spring-web@5.3.31' : {
     cves: ['CVE-2016-1000027'],
     description: 'as the faulty code has been deprecated in spring framework 5.3.x, Vaadin 23.3 project is NOT affected.'
@@ -70,6 +86,157 @@ const cveWhiteList = {
       cves: ['CVE-2024-4067'],
       description: 'Based on the assumption that the code is only run as part of a build, we take this as a false positive. Also we are tracking the development process to upgrade the vulnerable dependencies.'
   }
+}
+
+// Verdicts published by https://github.com/vaadin/cve-status, read at build time. A finding either
+// list covers is known; the local list above stays as the fallback when the fetch fails.
+const CVE_STATUS_URL = 'https://vaadin.github.io/cve-status/assessments.json';
+const CVE_STATUS_SCHEMA = 1;
+let cveStatus;
+
+// ---- copied unchanged from vaadin/cve-status scripts/platform/known-vulnerabilities.js, which is
+// ---- tested against the verdicts there. Fix it there and copy it back, do not edit it here.
+// `pkg:npm/%40scope%2Fname@1.2.3?type=jar` -> `pkg:npm/@scope/name`. A scoped npm name keeps its @.
+function basePurl(purl) {
+  let p = purl.split('#')[0].split('?')[0];
+  try { p = decodeURIComponent(p); } catch (e) { /* a malformed escape is compared as written */ }
+  const at = p.lastIndexOf('@');
+  return at > p.lastIndexOf('/') ? p.slice(0, at) : p;
+}
+
+// 25.3.0-beta2 is 25.3, not something before it; 25.4-SNAPSHOT is 25.4.
+function versionTuple(version) {
+  return version.split(/[-+]/)[0].split('.').filter(p => /^\d+$/.test(p)).map(Number);
+}
+
+// alpha, beta, rc, then GA. Throws on anything else, which the caller reads as "does not match".
+function prereleaseTuple(version) {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)(\d+))?$/.exec(version.trim());
+  if (!m) {
+    throw new Error(`not a release or a prerelease of one: ${version}`);
+  }
+  const rank = m[4] ? ['alpha', 'beta', 'rc'].indexOf(m[4]) : 3;
+  return [+m[1], +m[2], +m[3], rank, +(m[5] || 0)];
+}
+
+// Lexicographic, a shorter prefix sorting first, as python compares tuples.
+function compareTuples(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      return a[i] < b[i] ? -1 : 1;
+    }
+  }
+  return a.length - b.length;
+}
+
+// Whether a verdict's `affects`, a platform version range like `>=24.9,<25.3`, covers a platform
+// version. A bound is compared on the precision it was written with, so `>=24.9` is about the line.
+function matchesVersion(affects, version) {
+  if (!affects || affects.trim() === '*') {
+    return true;
+  }
+  const target = versionTuple(version);
+  for (const raw of affects.split(',')) {
+    const clause = raw.trim();
+    const m = /^(>=|<=|>|<|==)?\s*([0-9][0-9.]*(?:-[a-z]+[0-9]+)?)$/.exec(clause);
+    if (!m) {
+      throw new Error(`unsupported affects clause: ${clause}`);
+    }
+    const op = m[1] || '==';
+    let left, right;
+    if (m[2].includes('-')) {
+      left = prereleaseTuple(version);
+      right = prereleaseTuple(m[2]);
+    } else {
+      right = versionTuple(m[2]);
+      left = target.slice(0, right.length);
+    }
+    const c = compareTuples(left, right);
+    if ((op === '>=' && c < 0) || (op === '>' && c <= 0) || (op === '<=' && c > 0)
+        || (op === '<' && c >= 0) || (op === '==' && c !== 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Whether every advisory id reported on `purl` is covered by some verdict that names this package
+// and whose range covers `platformVersion`. An id is covered when the verdict names it or one of
+// its aliases, since osv-scanner prints `BIT-tomcat-2026-43515` beside `CVE-2026-43515`. Several
+// verdicts may share the package, one per batch of advisories, so the ids are covered by their
+// union; one id no verdict names keeps it unknown. A range that cannot be read covers nothing,
+// which fails towards red.
+function lookupVerdicts(entries, purl, ids, platformVersion) {
+  const base = basePurl(purl);
+  const matching = entries.filter(e => {
+    const pattern = basePurl(e.purl);
+    if (e.match === 'prefix' ? !base.startsWith(pattern.replace(/\*$/, '')) : base !== pattern) {
+      return false;
+    }
+    try {
+      return matchesVersion(e.affects, platformVersion);
+    } catch (err) {
+      return false;
+    }
+  });
+  const names = e => e.cves.concat(e.aliases || []);
+  const missing = ids.filter(id => !matching.some(e => names(e).includes(id)));
+  const listed = ids.length > 0 && missing.length === 0;
+  return { listed, missing, entries: matching.filter(e => names(e).some(id => ids.includes(id))) };
+}
+
+// Whether a finding is known, asked of the whole document: the verdicts that silence it, `entries`,
+// and the `risk` verdicts on packages that come with Spring Boot, `upstream`, which count only on
+// the lines their `owned_lines` names. `owner` is 'spring-boot' when one of those took part, so the
+// build can say the version comes from the reader's Spring Boot and not fail over it. The line is
+// read from the version the build is judged as, `24.10.16` -> `24.10`.
+function lookupKnown(doc, purl, ids, platformVersion) {
+  const line = String(platformVersion).split('-')[0].split('.').slice(0, 2).join('.');
+  const upstream = (doc.upstream || []).filter(e => (e.owned_lines || []).includes(line));
+  const found = lookupVerdicts((doc.entries || []).concat(upstream), purl, ids, platformVersion);
+  const owned = found.entries.filter(e => e.owner);
+  return { listed: found.listed, missing: found.missing, entries: found.entries,
+           owner: found.listed && owned.length ? owned[0].owner : null };
+}
+// ---- end of the copy
+
+async function loadCveStatus(version) {
+  const file = 'target/cve-status-assessments.json';
+  if ((await run(`curl -s -L --fail ${CVE_STATUS_URL} -o ${file}`, { throw: false })).code) {
+    log(`cannot read ${CVE_STATUS_URL}, only the local list is used`);
+    return;
+  }
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file));
+  } catch (error) {
+    log(`${CVE_STATUS_URL} is not json, only the local list is used`);
+    return;
+  }
+  if (doc.schema !== CVE_STATUS_SCHEMA || !Array.isArray(doc.entries)) {
+    log(`${CVE_STATUS_URL} has schema ${doc.schema}, expected ${CVE_STATUS_SCHEMA}, only the local list is used`);
+    return;
+  }
+  cveStatus = { doc, version };
+  log(`Known vulnerabilities: ${doc.entries.length} verdicts and ${(doc.upstream || []).length} Spring Boot risks from cve-status (generated ${doc.generated_at}) for ${version}, ${Object.keys(cveWhiteList).length} in the local list`);
+}
+
+function knownVulnerability(v, ids) {
+  const asset = cveWhiteList[v];
+  if (asset && [...ids].sort().join(', ') === [...asset.cves].sort().join(', ')) {
+    return { listed: true, description: asset.description, status: 'known' };
+  }
+  const found = cveStatus && lookupKnown(cveStatus.doc, v, ids, cveStatus.version);
+  if (found && found.listed && found.owner === 'spring-boot') {
+    // a real risk, but its version comes from the Spring Boot the application uses, not from Vaadin
+    const advice = [...new Set(found.entries.filter(e => e.owner).map(e => e.workaround || e.fix_expected).filter(Boolean))];
+    return { listed: true, description: `[cve-status] Not a Vaadin issue: this version comes with Spring Boot, and the Spring Boot your application uses decides it. ${advice.join(' ')}`, status: 'from Spring Boot, not Vaadin' };
+  }
+  if (found && found.listed) {
+    const status = [...new Set(found.entries.map(e => (e.applicability || 'known').replace(/_/g, ' ')))].join(', ');
+    return { listed: true, description: `[cve-status] ${found.entries.map(e => e.description).join(' ')}`, status };
+  }
+  return { listed: false, description: asset && asset.description, status: 'blocking' };
 }
 
 const STYLE = `<style>
@@ -264,7 +431,9 @@ function sortReleases(releases) {
 
 async function getReleases() {
   return (await run(`git ls-remote --tags origin`, { debug: false }))
-    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, '')).filter(l => /^[2-9][3-9]\.\d/.test(l));
+    .stdout.split('\n').map(l => l.replace(/.*refs\/tags\//, ''))
+    // only version tags: 24.4.x.branch sorted as the newest 24.4 and was taken as the last patch
+    .filter(l => /^[2-9][3-9]\.\d+\.\d+(-(alpha|beta|rc)\d+)?$/.test(l));
 }
 
 async function getBranches() {
@@ -398,15 +567,33 @@ function checkLicenses(licenses) {
 function checkVunerabilities(vuls) {
   let err = "", msg = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description } = knownVulnerability(v, Object.keys(vuls[v]));
     const line = `  - Vulnerabilities in: ${v} [${Object.keys(vuls[v]).join(', ')}] (${[...new Set(Object.values(vuls[v]).flatMap(o => o.scanner))].join(',')})
-    ${asset ? '👌 ' + asset.description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}
+    ${description ? '👌 ' + description + '\n' : ''}      · ${[...new Set(Object.values(vuls[v]).flatMap(o => o.cpes))].join('\n          · ')}
     `;
     listed ? msg += line: err += line;
   });
   return { err, msg };
+}
+
+// One line per package for the pull request comment, which the whole report used to fill: the
+// CPEs, every id and every verdict text are in the run, which the comment links.
+function packageName(purl) {
+  const [, type, path] = purl.match(/^pkg:([^/]+)\/(.*)$/) || [, '', purl];
+  const name = decodeURIComponent(path);
+  return type === 'maven' ? name.replace(/^[^/]+\//, '') : name;
+}
+
+function compactVulnerabilities(vuls) {
+  const blocking = [], known = [];
+  Object.keys(vuls).forEach(v => {
+    const ids = Object.keys(vuls[v]).filter(id => !/^BIT-/.test(id));
+    const { listed, status } = knownVulnerability(v, Object.keys(vuls[v]));
+    const first = ids.find(id => /^CVE-/.test(id)) || ids[0];
+    const line = `- ${listed ? '🟠' : '🚫'} \`${packageName(v)}\` ${first}${ids.length > 1 ? ` +${ids.length - 1}` : ''}: ${status}`;
+    (listed ? known : blocking).push(line);
+  });
+  return { blocking, known };
 }
 
 function checkDifferencess(summary) {
@@ -441,14 +628,17 @@ function reportLicenses(licenses) {
 function reportVulnerabilities(vuls) {
   let md = "", html = "";
   Object.keys(vuls).forEach(v => {
-    const cves = Object.keys(vuls[v]).sort().join(', ');
-    const asset = cveWhiteList[v];
-    const listed = asset && cves ===  asset.cves.sort().join(', ');
+    const { listed, description, status } = knownVulnerability(v, Object.keys(vuls[v]));
     const title = o => o.title.replace(/&[a-z]+;|[<>\s\`"']/g, ' ').trim();
-    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + asset.description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
+    const ids = Object.keys(vuls[v]);
+    // folded, so a package with fifty advisories or a long verdict takes one line until opened
+    const text = (description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;');
+    const statusMd = text ? `<details><summary>${listed ? '👌' : '🚫'} ${status}</summary>${text}</details>` : `🚫 ${status}`;
+    const idsMd = `<details><summary>${ids.length} ${ids.length > 1 ? 'ids' : 'id'}</summary><ul><li>${ids.map(o =>
+      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></details>`;
+    html += `<tr><td><code>${v}</code>${listed ? '<br>👌 ' + description :''}</td><td><ul><li>${Object.keys(vuls[v]).map(o =>
       `<a href="https://nvd.nist.gov/vuln/detail/${o}">${o}</a> <i>${title(vuls[v][o])}</i> (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul></td></tr>\n`;
-    md += `|\`${v}\`${listed ? '<br>👌 ' + asset.description :''}|<ul><li>${Object.keys(vuls[v]).map(o =>
-      `[${o}](https://nvd.nist.gov/vuln/detail/${o}) _${title(vuls[v][o])}_ (${[...new Set(vuls[v][o].scanner)].join(',')})`).join('<li>')}</ul>\n`;
+    md += `|\`${v}\`<br>${statusMd}|${idsMd}|\n`;
   });
   html && (html = `<table><tr><th>Package</th><th>CVEs</th>\n${html}</table>\n`)
   md && (md = "| Package | CVEs |\n|-------|--------|\n" + md);
@@ -586,12 +776,18 @@ async function main() {
     sumarizeOWASP('target/dependency-check-report.json', vulnerabilities);
   }
 
+  // A snapshot has no version a verdict can name: `23.6-SNAPSHOT` would compare as the start of
+  // the line, before any fix that shipped in a patch. Judge it as the newest release of its line,
+  // which is the last thing cve-status measured and what the snapshot is built on.
+  await loadCveStatus(currVersion.endsWith('-SNAPSHOT') && prev.lastPatch || currVersion);
+
   const errLic = checkLicenses(licenses);
   const errVul = checkVunerabilities(vulnerabilities).err;
   const msgVul = checkVunerabilities(vulnerabilities).msg;
   let md = "";
   let html = `${STYLE}<h2>V${currVersion} Dependencies Report</h2>\n`;
   let errMsg = "#### Dependencies Report\n\n";
+  let changed = 0;
 
   if (msgVul) {
     errMsg += `- 🟠 Known Vulnerabilities:\n\n${msgVul}\n`;
@@ -644,6 +840,7 @@ async function main() {
         md += cnt;
         html += cnt;
         if (v === prev.lastPatch) {
+          changed = Object.values(sum.components).filter(c => c.status !== 'same').length;
           const errDiff = checkDifferencess(sum);
           if (errDiff) {
             errMsg += `- 🟠 Changes in ${currVersion} since V${v}\n${errDiff}`;
@@ -658,7 +855,13 @@ async function main() {
   ghaStepReport(md);
   fs.writeFileSync('target/dependencies.html', html);
 
-  ghaSetEnv('DEPENDENCIES_REPORT', errMsg);
+  const { blocking, known } = compactVulnerabilities(vulnerabilities);
+  const title = blocking.length
+    ? `#### 🚫 SBOM: ${blocking.length} blocking, ${known.length} known`
+    : `#### ✅ SBOM: nothing blocks, ${known.length} known`;
+  const footer = [errLic ? `🚫 ${errLic.trim().split('\n').length} license issues` : '📔 Licenses ok'];
+  changed && footer.push(`${changed} packages changed since ${prev.lastPatch}`);
+  ghaSetEnv('DEPENDENCIES_REPORT', [title, '', ...blocking, ...known, '', footer.join(' · ')].join('\n'));
 
   err(errMsg);
   await onExit()
