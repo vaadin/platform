@@ -13,10 +13,10 @@
             "javaVersion": "25.5-SNAPSHOT"
         },
         "mpr-v7": {
-            "javaVersion": "25.4.0-beta1"
+            "javaVersion": "25.4.0-rc1"
         },
         "mpr-v8": {
-            "javaVersion": "25.4.0-beta1"
+            "javaVersion": "25.4.0-rc1"
         },
         "vaadin-development-mode-detector": {
             "jsVersion": "2.0.7",
@@ -46,7 +46,7 @@
             "javaVersion": "3.1.1"
         },
         "observability-kit-starter": {
-            "javaVersion": "25.4.0-beta1"
+            "javaVersion": "25.4.0-rc1"
         },
         "sso-kit-starter": {
             "javaVersion": "4.2.0",
@@ -62,14 +62,14 @@
     "platform": "{{version}}",
     "vaadin": {
         "vaadin-core": {
-            "jsVersion": "25.4.0-beta3",
+            "jsVersion": "25.4.0-rc1",
             "npmName": "@vaadin/vaadin-core"
         },
         "vaadin-designer": {
             "pro": true
         },
         "vaadin-feature-pack": {
-            "javaVersion": "25.4.0-beta1"
+            "javaVersion": "25.4.0-rc1"
         },
         "vaadin-license-checker": {
             "javaVersion": "3.1.6"
@@ -78,7 +78,7 @@
             "pro": true
         },
         "vaadin-testbench": {
-            "javaVersion": "25.4.0-beta3",
+            "javaVersion": "25.4.0-rc1",
             "pro": true
         }
     }
