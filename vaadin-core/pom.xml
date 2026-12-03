@@ -97,7 +97,6 @@
                         <excludedArtifactId>flow-html-components</excludedArtifactId>
                         <excludedArtifactId>flow-dnd</excludedArtifactId>
                         <excludedArtifactId>slf4j-api</excludedArtifactId>
-                        <excludedArtifactId>vaadin-grid-flow</excludedArtifactId>
                     </excludedArtifactIds>
                     <includeTransitiveDependency>false</includeTransitiveDependency>
                 </configuration>
