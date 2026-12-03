@@ -82,27 +82,6 @@
                 </configuration>
             </plugin>
 
-            <plugin>
-                <groupId>org.apache.karaf.tooling</groupId>
-                <artifactId>karaf-maven-plugin</artifactId>
-                <configuration>
-                    <includeProjectArtifact>false</includeProjectArtifact>
-                    <excludedArtifactIds>
-                        <excludedArtifactId>flow-server</excludedArtifactId>
-                        <excludedArtifactId>flow-data</excludedArtifactId>
-                        <excludedArtifactId>flow-lit-template</excludedArtifactId>
-                        <excludedArtifactId>flow-polymer-template</excludedArtifactId>
-                        <excludedArtifactId>flow-push</excludedArtifactId>
-                        <excludedArtifactId>flow-client</excludedArtifactId>
-                        <excludedArtifactId>flow-html-components</excludedArtifactId>
-                        <excludedArtifactId>flow-dnd</excludedArtifactId>
-                        <excludedArtifactId>slf4j-api</excludedArtifactId>
-                        <excludedArtifactId>vaadin-grid-flow</excludedArtifactId>
-                    </excludedArtifactIds>
-                    <includeTransitiveDependency>false</includeTransitiveDependency>
-                </configuration>
-            </plugin>
-
         </plugins>
     </build>
 </project>
