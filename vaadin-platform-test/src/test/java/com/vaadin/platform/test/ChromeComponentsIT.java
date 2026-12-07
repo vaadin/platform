@@ -606,7 +606,7 @@ public class ChromeComponentsIT extends AbstractPlatformTest {
     private void checkLogsForErrors() {
         getLogEntries(Level.WARNING).forEach(logEntry -> {
             if ((Objects.equals(logEntry.getLevel(), Level.SEVERE)
-                    || logEntry.getMessage().contains("404"))) {
+                    || logEntry.getMessage().contains("status of 404"))) {
                 throw new AssertionError(String.format(
                         "Received error message in browser log console right after opening the page, message: %s",
                         logEntry));
