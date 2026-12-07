@@ -4,6 +4,8 @@ Vaadin {{platform}}
 
 *Note: This is a commercial release for Vaadin 23.6. Contact [Vaadin Enterprise](https://vaadin.com/enterprise) for your licenses.*
 
+*Note: Since Vaadin 23.6.20, due to the Jackson Version upgrade from 2.14.x to 2.22.x in Flow project, the minimal supported Gradle version for Vaadin 23.6 has been updated to 7.6.4 and newer.*
+
 ## Changelogs
 
 <!-- Remove the ones that do not contain any changes/updates -->
