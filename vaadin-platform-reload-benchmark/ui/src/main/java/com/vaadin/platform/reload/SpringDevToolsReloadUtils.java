@@ -39,18 +39,26 @@ public class SpringDevToolsReloadUtils {
     }
 
     /**
-     * Runs the given reload test the requested number of times and returns the
-     * <em>median</em> of the measured reload times.
+     * Runs the given reload test once as a warm-up, then the requested number
+     * of times, and returns the <em>median</em> of the measured reload times.
      * <p>
-     * The median is used instead of the arithmetic mean because this benchmark
-     * exercises the full platform component set: each Spring DevTools restart
-     * re-scans a large classpath and rebuilds a large frontend graph, so the
-     * measurements have a systematic warm-up outlier (the first reload) and
-     * occasional GC/CI spikes. The mean lets a single outlier dominate the
-     * result, whereas the median reports the steady-state reload time.
+     * The first reload is a systematic warm-up outlier: each Spring DevTools
+     * restart re-scans a large classpath and rebuilds a large frontend graph,
+     * and the first one is much slower than the steady state. Its result is
+     * printed but left out of the median, so that it cannot push the median
+     * up.
+     * <p>
+     * The median is used instead of the arithmetic mean because the
+     * measurements also have occasional GC/CI spikes. The mean lets a single
+     * outlier dominate the result, whereas the median reports the steady-state
+     * reload time.
      */
     public static String runAndCalculateMedianResult(
             int numberOfTimesToRunTest, Supplier<String> test) {
+        String warmUpResult = test.get();
+        System.out.printf("Warm-up run result (not counted): %s%n",
+                warmUpResult);
+
         var allResults = new ArrayList<BigDecimal>();
         IntStream.range(0, numberOfTimesToRunTest).forEach(index -> allResults
                 .add(BigDecimal.valueOf(Double.parseDouble(test.get()))));
