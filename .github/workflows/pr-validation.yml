@@ -185,8 +185,9 @@ jobs:
 
       - name: Check versions.json against Flow
         env:
-          # Flow is public; the token only lifts the anonymous rate limit.
-          GITHUB_TOKEN: ${{ github.token }}
+          # Flow is public, but tags missing there are looked up in the private
+          # flow-security-fixes repository, which github.token cannot read.
+          GITHUB_TOKEN: ${{ secrets.VAADIN_BOT_TOKEN || github.token }}
           baseBranch: ${{ github.base_ref || github.event.repository.default_branch }}
         run: node scripts/versionConsistency.js
 
