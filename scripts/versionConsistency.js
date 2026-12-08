@@ -16,6 +16,9 @@
  *
  * The Flow version may be given in the environment as well, as `flowVersion`,
  * which takes precedence over what `versions.json` says.
+ *
+ * When the Flow ref is not found in vaadin/flow, vaadin/flow-security-fixes
+ * is tried next; reading that private repository needs a token with access.
  */
 
 const fs = require('fs');
@@ -23,6 +26,10 @@ const https = require('https');
 const path = require('path');
 
 const token = process.env['GITHUB_TOKEN'];
+
+const FLOW_REPOS = ['flow', 'flow-security-fixes'];
+const FLOW_PACKAGE_JSON =
+  'flow-server/src/main/resources/com/vaadin/flow/server/frontend/dependencies/default/package.json';
 
 let mismatch = false;
 
@@ -148,12 +155,20 @@ async function main() {
 
   const flowVersion = version('flowVersion', () => versions.core.flow.javaVersion);
   const flowBranch = getBranch(flowVersion, baseBranch);
-  const flowURL = `https://raw.githubusercontent.com/vaadin/flow/${flowBranch}/flow-server/src/main/resources/com/vaadin/flow/server/frontend/dependencies/default/package.json`;
-
   const platformVersions = consolidatePlatformVersions(versions);
 
-  console.log(`flow resource：${flowURL}`);
-  const flow = await requestResource(flowURL);
+  // Some Flow tags (e.g. pre-releases built from a security fix) only exist in
+  // the private flow-security-fixes repository, so fall back to it when the
+  // ref cannot be found in the public Flow repository.
+  let flow;
+  for (const repo of FLOW_REPOS) {
+    const flowURL = `https://raw.githubusercontent.com/vaadin/${repo}/${flowBranch}/${FLOW_PACKAGE_JSON}`;
+    console.log(`flow resource：${flowURL}`);
+    flow = await requestResource(flowURL);
+    if (flow && flow.dependencies) {
+      break;
+    }
+  }
 
   if (!flow || !flow.dependencies) {
     console.error('[33m', `Cannot read the dependencies of Flow ${flowVersion}`);
