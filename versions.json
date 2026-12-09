@@ -149,7 +149,7 @@
             "npmName": "@vaadin/grid"
         },
         "hilla": {
-            "javaVersion": "24.7.21"
+            "javaVersion": "24.7.22"
         },
         "horizontal-layout": {
             "jsVersion": "24.7.14",
