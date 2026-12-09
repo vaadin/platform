@@ -1,7 +1,7 @@
 {
     "core": {
         "flow": {
-            "javaVersion": "2.13.10"
+            "javaVersion": "2.13.11"
         },
         "flow-cdi": {
             "javaVersion": "11.3.1"
