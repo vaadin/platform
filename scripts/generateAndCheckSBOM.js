@@ -79,9 +79,10 @@ const cveWhiteList = {
   },
 }
 
-// Verdicts published by https://github.com/vaadin/cve-status, read at build time. A finding either
-// list covers is known; the local list above stays as the fallback when the fetch fails.
-const CVE_STATUS_URL = 'https://vaadin.github.io/cve-status/assessments.json';
+// Verdicts published by https://github.com/vaadin/cve-status on its site branch, read at build time
+// with CVE_STATUS_TOKEN, a token that can read that repository. A finding either list covers is
+// known; the local list above stays as the fallback when there is no token or the fetch fails.
+const CVE_STATUS_URL = 'https://api.github.com/repos/vaadin/cve-status/contents/assessments.json?ref=site';
 const CVE_STATUS_SCHEMA = 1;
 let cveStatus;
 
@@ -192,16 +193,25 @@ function lookupKnown(doc, purl, ids, platformVersion) {
 // ---- end of the copy
 
 async function loadCveStatus(version) {
-  const file = 'target/cve-status-assessments.json';
-  if ((await run(`curl -s -L --fail ${CVE_STATUS_URL} -o ${file}`, { throw: false })).code) {
-    log(`cannot read ${CVE_STATUS_URL}, only the local list is used`);
+  const token = process.env.CVE_STATUS_TOKEN;
+  if (!token) {
+    log(`CVE_STATUS_TOKEN is not set, only the local list is used`);
     return;
   }
   let doc;
   try {
-    doc = JSON.parse(fs.readFileSync(file));
+    const response = await fetch(CVE_STATUS_URL, { headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github.raw+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    } });
+    if (!response.ok) {
+      log(`cannot read ${CVE_STATUS_URL}, HTTP ${response.status}, only the local list is used`);
+      return;
+    }
+    doc = await response.json();
   } catch (error) {
-    log(`${CVE_STATUS_URL} is not json, only the local list is used`);
+    log(`cannot read ${CVE_STATUS_URL} as json (${error.message}), only the local list is used`);
     return;
   }
   if (doc.schema !== CVE_STATUS_SCHEMA || !Array.isArray(doc.entries)) {
