@@ -110,7 +110,7 @@ jobs:
          OSSINDEX_USER: ${{secrets.OSSINDEX_USER}}
          OSSINDEX_TOKEN: ${{secrets.OSSINDEX_TOKEN}}
          NVD_API_KEY: ${{secrets.NVD_API_KEY}}
-         CVE_STATUS_TOKEN: ${{secrets.VAADIN_BOT_TOKEN}}
+         CVE_STATUS_TOKEN: ${{secrets.CVE_STATUS_TOKEN}}
       - if: ${{always() && env.DEPENDENCIES_REPORT && github.event.pull_request}}
         name: Upsert dependencies report PR comment
         env:
