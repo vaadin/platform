@@ -409,7 +409,7 @@
             "javaVersion": "1.4.11"
         },
         "copilot": {
-            "javaVersion": "24.10.14"
+            "javaVersion": "24.10.15"
         },
         "kubernetes-kit-starter": {
             "javaVersion": "2.6.0"
