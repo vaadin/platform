@@ -62,7 +62,7 @@
     "platform": "{{version}}",
     "vaadin": {
         "vaadin-core": {
-            "jsVersion": "25.4.0-rc1",
+            "jsVersion": "25.4.0-rc2",
             "npmName": "@vaadin/vaadin-core"
         },
         "vaadin-designer": {
