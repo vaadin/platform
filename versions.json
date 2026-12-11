@@ -1,7 +1,7 @@
 {
     "core": {
         "browserless-test": {
-            "javaVersion": "25.4.0-rc3"
+            "javaVersion": "25.4.0-rc4"
         },
         "flow": {
             "javaVersion": "25.4.0-rc5"
