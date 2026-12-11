@@ -147,7 +147,13 @@ jobs:
           WILDFLY_VERSION=38.0.1.Final
           WILDFLY_HOME=$HOME/wildfly-$WILDFLY_VERSION
           curl -sL "https://github.com/wildfly/wildfly/releases/download/$WILDFLY_VERSION/wildfly-$WILDFLY_VERSION.zip" -o /tmp/wildfly.zip
-          unzip -q /tmp/wildfly.zip -d $HOME
+          # unzip is not available in Git Bash on newer windows runner images,
+          # fall back to the bsdtar bundled with Windows (GNU tar cannot read zip)
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q /tmp/wildfly.zip -d $HOME
+          else
+            "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w /tmp/wildfly.zip)" -C "$(cygpath -w "$HOME")"
+          fi
           rm /tmp/wildfly.zip
           echo "WILDFLY_HOME=$WILDFLY_HOME" >> $GITHUB_ENV
       - name: Run PiT
