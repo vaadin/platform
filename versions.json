@@ -10,7 +10,7 @@
             "javaVersion": "{{version}}"
         },
         "hilla": {
-            "javaVersion": "25.4.0-rc4"
+            "javaVersion": "25.4.0-rc5"
         },
         "mpr-v7": {
             "javaVersion": "25.4.0-rc1"
@@ -40,7 +40,7 @@
             "version": "1.0.0"
         },
         "copilot": {
-            "javaVersion": "25.4.0-rc3"
+            "javaVersion": "25.4.0-rc4"
         },
         "kubernetes-kit-starter": {
             "javaVersion": "3.1.1"
