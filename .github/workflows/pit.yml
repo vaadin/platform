@@ -105,6 +105,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '26'
+      # The windows-2025-vs2026 image no longer ships unzip in Git Bash. Tools rely on
+      # it implicitly: without it, the Maven Wrapper downloads the .tar.gz distribution
+      # and fails to validate it against the zip's distributionSha256Sum
+      - name: Install unzip on Windows
+        if: ${{ runner.os == 'Windows' }}
+        shell: bash
+        run: |
+          command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+          unzip -v | head -1
       - name: Install PiT
         run: |
           git clone https://${{secrets.GHTK}}@github.com/vaadin/platform-in-test-script.git pit
