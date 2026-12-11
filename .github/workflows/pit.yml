@@ -105,6 +105,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '26'
+      # The windows-2025-vs2026 image no longer ships unzip in Git Bash. Tools rely on
+      # it implicitly: without it, the Maven Wrapper downloads the .tar.gz distribution
+      # and fails to validate it against the zip's distributionSha256Sum
+      - name: Install unzip on Windows
+        if: ${{ runner.os == 'Windows' }}
+        shell: bash
+        run: |
+          command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+          unzip -v | head -1
       - name: Install PiT
         run: |
           git clone https://${{secrets.GHTK}}@github.com/vaadin/platform-in-test-script.git pit
@@ -147,7 +156,13 @@ jobs:
           WILDFLY_VERSION=38.0.1.Final
           WILDFLY_HOME=$HOME/wildfly-$WILDFLY_VERSION
           curl -sL "https://github.com/wildfly/wildfly/releases/download/$WILDFLY_VERSION/wildfly-$WILDFLY_VERSION.zip" -o /tmp/wildfly.zip
-          unzip -q /tmp/wildfly.zip -d $HOME
+          # unzip is not available in Git Bash on newer windows runner images,
+          # fall back to the bsdtar bundled with Windows (GNU tar cannot read zip)
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q /tmp/wildfly.zip -d $HOME
+          else
+            "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w /tmp/wildfly.zip)" -C "$(cygpath -w "$HOME")"
+          fi
           rm /tmp/wildfly.zip
           echo "WILDFLY_HOME=$WILDFLY_HOME" >> $GITHUB_ENV
       - name: Run PiT
