@@ -40,7 +40,7 @@
             "version": "1.0.0"
         },
         "copilot": {
-            "javaVersion": "25.5-SNAPSHOT"
+            "javaVersion": "25.5.0-alpha1"
         },
         "kubernetes-kit-starter": {
             "javaVersion": "3.1.1"
