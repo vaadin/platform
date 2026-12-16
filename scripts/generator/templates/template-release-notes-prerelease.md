@@ -2,9 +2,7 @@ Vaadin {{platform}}
 
 [Upgrading](https://vaadin.com/docs/v25/upgrading) · [Docs](https://vaadin.com/docs/v25/) · [Get Started](https://vaadin.com/docs/v25/getting-started)
 
-*This is a pre-release for the Vaadin 25.4. We appreciate if you give it a try and [report any issues](https://github.com/vaadin/platform/issues/new) you notice.*
-
-*Full New and Noteworthy Since Vaadin 25.3 can be found from [Beta1 release note](https://github.com/vaadin/platform/releases/tag/25.4.0-beta1)*
+*This is a pre-release for the Vaadin 25.5. We appreciate if you give it a try and [report any issues](https://github.com/vaadin/platform/issues/new) you notice.*
 
 ## <a id="_changelogs"></a> Changelogs
 
