@@ -216,10 +216,10 @@
             "npmName": "@vaadin/message-list"
         },
         "mpr-v7": {
-            "javaVersion": "8.0.1"
+            "javaVersion": "8.0.2"
         },
         "mpr-v8": {
-            "javaVersion": "8.0.1"
+            "javaVersion": "8.0.2"
         },
         "multi-select-combo-box": {
             "jsVersion": "25.2.17",
@@ -532,7 +532,7 @@
             "javaVersion": "25.0.0"
         },
         "vaadin-license-checker": {
-            "javaVersion": "3.1.4"
+            "javaVersion": "3.1.6"
         },
         "vaadin-spreadsheet": {
             "pro": true
