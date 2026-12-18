@@ -132,6 +132,7 @@ body:
         - label: Estimated (estimate entered into Estimate custom field)
         - label: Product Manager sign-off
         - label: Engineering Manager sign-off
+        - label: Threat modeling completed
     validations:
       required: false  
 
@@ -159,7 +160,6 @@ body:
       label: Security review
       options:
         - Not applicable
-        - Peer reviewed
         - Security audit conducted (link to internal report)
     validations:
       required: false
