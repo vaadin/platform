@@ -130,7 +130,7 @@
             "javaVersion": "16.1.2"
         },
         "flow-components": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "{{version}}"
         },
         "form-layout": {
             "jsVersion": "25.2.18",
