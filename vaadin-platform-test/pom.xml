@@ -257,7 +257,7 @@
                             <systemProperties>
                                 <vaadin.ce.dataDir>${project.build.directory}</vaadin.ce.dataDir>
                                 <vaadin.productionMode>true</vaadin.productionMode>
-                                <vaadin.contentSecurityPolicy>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicy>
+                                <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicyOverride>
                             </systemProperties>
                         </configuration>
                         <executions>
@@ -320,6 +320,11 @@
                     <plugin>
                         <groupId>com.vaadin</groupId>
                         <artifactId>vaadin-maven-plugin</artifactId>
+                        <configuration>
+                            <!-- The application runs with the same mode as the
+                                 vaadin.contentSecurityPolicyOverride system property -->
+                            <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>

@@ -55,9 +55,12 @@ gretty {
     servletContainer = 'jetty11'
     integrationTestTask = 'integrationTest'
     // Content Security Policy mode of the test application: off, warn or
-    // strict. Run with -Dvaadin.contentSecurityPolicy=off to test without it.
-    systemProperty 'vaadin.contentSecurityPolicy',
-            System.getProperty('vaadin.contentSecurityPolicy', 'strict')
+    // strict. The build reads it from vaadin.contentSecurityPolicy (see
+    // gradle.properties), and the application gets the same mode as the
+    // override. Run with -Dvaadin.contentSecurityPolicy=off to test without it.
+    systemProperty 'vaadin.contentSecurityPolicyOverride',
+            System.getProperty('vaadin.contentSecurityPolicy',
+                    findProperty('vaadin.contentSecurityPolicy'))
 }
 
 def sauceUser = System.getProperty('sauce.user')

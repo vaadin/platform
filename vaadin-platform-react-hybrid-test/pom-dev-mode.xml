@@ -315,7 +315,7 @@
                         <configuration>
                             <mainClass>com.vaadin.platform.react.test.Application</mainClass>
                             <systemPropertyVariables>
-                                <vaadin.contentSecurityPolicy>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicy>
+                                <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicyOverride>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
