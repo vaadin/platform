@@ -320,6 +320,11 @@
                     <plugin>
                         <groupId>com.vaadin</groupId>
                         <artifactId>vaadin-maven-plugin</artifactId>
+                        <configuration>
+                            <!-- The application runs with the same mode as the
+                                 vaadin.contentSecurityPolicyOverride system property -->
+                            <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>
