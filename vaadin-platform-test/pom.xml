@@ -257,7 +257,7 @@
                             <systemProperties>
                                 <vaadin.ce.dataDir>${project.build.directory}</vaadin.ce.dataDir>
                                 <vaadin.productionMode>true</vaadin.productionMode>
-                                <vaadin.contentSecurityPolicy>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicy>
+                                <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicyOverride>
                             </systemProperties>
                         </configuration>
                         <executions>
