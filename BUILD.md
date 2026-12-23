@@ -111,10 +111,11 @@ cd vaadin-platform-gradle-test
   -Dsauce.user=your_username -Dsauce.sauceAccessKey=your_key
 ```
 
-All test applications run in strict Content Security Policy mode: the
-production builds use the `vaadin.contentSecurityPolicy=strict` build setting,
-and each application is started with `vaadin.contentSecurityPolicyOverride` set
-to the same mode, which sets it in development mode. In production mode Vaadin
+All test applications run in strict Content Security Policy mode. The
+`vaadin.contentSecurityPolicy` property sets the `contentSecurityPolicy` build
+setting of the production builds. Each application is also started with
+`vaadin.contentSecurityPolicyOverride` set to the same mode, so that development
+mode uses it too. In production mode Vaadin
 sends a nonce-based `Content-Security-Policy` header, and every API that sends
 JavaScript as a string throws, in development mode too. Add
 `-Dvaadin.contentSecurityPolicy=off` to any of the commands above to run without it.
