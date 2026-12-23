@@ -322,7 +322,7 @@
             "npmName": "@vaadin/upload"
         },
         "vaadin-aura-theme": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "25.2.14"
         },
         "vaadin-development-mode-detector": {
             "jsVersion": "2.0.7",
@@ -335,19 +335,19 @@
             "releasenotes": true
         },
         "vaadin-lumo-theme": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "25.2.14"
         },
         "vaadin-messages": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "25.2.14"
         },
         "vaadin-ordered-layout": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "25.2.14"
         },
         "vaadin-quarkus": {
             "javaVersion": "3.2.3"
         },
         "vaadin-renderer": {
-            "javaVersion": "25.2.13"
+            "javaVersion": "25.2.14"
         },
         "vaadin-router": {
             "jsVersion": "2.0.1",
