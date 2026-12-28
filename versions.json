@@ -216,10 +216,10 @@
             "npmName": "@vaadin/message-list"
         },
         "mpr-v7": {
-            "javaVersion": "8.0.2"
+            "javaVersion": "8.0.3"
         },
         "mpr-v8": {
-            "javaVersion": "8.0.2"
+            "javaVersion": "8.0.3"
         },
         "multi-select-combo-box": {
             "jsVersion": "25.3.10",
