@@ -41,7 +41,7 @@
             "npmName": "@vaadin/breadcrumbs"
         },
         "browserless-test": {
-            "javaVersion": "25.3.3"
+            "javaVersion": "25.3.4"
         },
         "button": {
             "jsVersion": "25.3.10",
