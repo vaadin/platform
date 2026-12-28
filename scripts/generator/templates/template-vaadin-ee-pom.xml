@@ -146,6 +146,8 @@
                                         <exclude>org.slf4j:slf4j-api</exclude>
                                         <!-- commons-lang3 in grid comes with a newer version until other commons from flow have the same -->
                                         <exclude>org.apache.commons:commons-lang3</exclude>
+                                        <!-- flow-server pins a released license-checker, while snapshot builds use x.y-SNAPSHOT -->
+                                        <exclude>com.vaadin:license-checker</exclude>
                                     </excludes>
                                 </dependencyConvergence>
                                 <requireUpperBoundDeps>
