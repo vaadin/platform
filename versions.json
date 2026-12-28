@@ -523,7 +523,7 @@
             "pro": true
         },
         "vaadin-testbench": {
-            "javaVersion": "25.2.4",
+            "javaVersion": "25.2.5",
             "pro": true
         }
     }
