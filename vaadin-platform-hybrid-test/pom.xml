@@ -220,7 +220,7 @@
                         <configuration>
                             <mainClass>com.vaadin.platform.fusion.test.Application</mainClass>
                             <systemPropertyVariables>
-                                <vaadin.contentSecurityPolicy>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicy>
+                                <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicyOverride>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
@@ -279,6 +279,11 @@
                         <groupId>com.vaadin</groupId>
                         <artifactId>vaadin-maven-plugin</artifactId>
                         <version>${project.version}</version>
+                        <configuration>
+                            <!-- The application runs with the same mode as the
+                                 vaadin.contentSecurityPolicyOverride system property -->
+                            <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>
